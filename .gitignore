@@ -7,3 +7,9 @@ node_modules/
 .DS_Store
 Thumbs.db
 desktop.ini
+
+# 화면의 그림을 파일로 뽑아 둔 것(사이트는 쓰지 않습니다)
+exports/
+
+# 크루 시트를 그릴 때 참고한, 내려받은 그림(우리 그림이 아니고 사이트도 쓰지 않으므로 올리지 않습니다)
+site/assets/img/boat_ex.webp

@@ -19,6 +19,8 @@
 
   var members = {}, regattas = {};
   D.members.forEach(function (m) { members[m.id] = m; });
+  // 크루 시트의 예시 명단에만 나오는 인물: 시트는 그릴 수 있지만 멤버 카드는 없습니다
+  (D.sheetSample || []).forEach(function (m) { if (!members[m.id]) { m.sheetOnly = true; members[m.id] = m; } });
   D.regattas.forEach(function (r) { regattas[r.id] = r; });
 
   var SEAT_KO = { C: '콕스', S: '스트로크', B: '바우' };
@@ -491,7 +493,7 @@
   var BLADE = 'M206 18c-15 3-20 22-20 44 0 20 8 38 16 48h8c8-10 16-28 16-48 0-22-5-41-20-44Z';
   function hashOf(s) { var h = 0; for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0; return h; }
   function avatar(m, suffix) {
-    var look = m.look || {}, hair = HAIR[look.hair] || HAIR.short, id = m.id + (suffix || ''), h = hashOf(m.id);
+    var look = m.look || {}, hair = HAIR[look.hair] || HAIR.short, id = m.id + (suffix || ''), h = hashOf(look.seed || m.id);
     var skin = 'drc-crew__skin' + (look.skin === 'b' ? ' drc-crew__skin--b' : '');
     var face = FACE[hair.soft ? 2 : h % 2], ink = HAIR_INK[h % HAIR_INK.length];
     var build = hair.soft ? ' transform="translate(10.8 0) scale(.91 1)"' : '';   // 어깨 너비
@@ -511,7 +513,7 @@
       return s + '<g class="avatar__ghost" transform="translate(0 8)"><path d="' + TORSO + '"/><path d="' + NECK + '"/><g transform="translate(0 7)"><path d="' + FACE[0] + '"/><path d="' + HAIR.short.front + '"/></g></g></svg>';
     }
     if (m.image) {
-      return s + '<image class="avatar__fig" href="' + esc(m.image) + '" x="0" y="26" width="240" height="274" preserveAspectRatio="xMidYMax meet"/></svg>';
+      return s + '<image class="avatar__fig" data-member="' + esc(m.id) + '" data-suffix="' + esc(suffix || '') + '" href="' + esc(m.image) + '" x="0" y="26" width="240" height="274" preserveAspectRatio="xMidYMax meet"/></svg>';
     }
     if (look.style === '3d') return s + '<g class="avatar__fig">' + avatar3d(m, id, h) + '</g></svg>';
     s += '<g class="avatar__fig"><g transform="translate(0 8)">';
@@ -562,6 +564,15 @@
     }
     return s + '</g></g></g></svg>';
   }
+  // m.image의 파일이 없거나 열리지 않으면, 깨진 그림 대신 look대로 그린 기본 캐릭터를 놓습니다
+  document.addEventListener('error', function (e) {
+    var img = e.target, m = img && img.getAttribute && members[img.getAttribute('data-member')], svg = m && img.ownerSVGElement;
+    if (!svg) return;
+    var plain = {}, key;
+    for (key in m) plain[key] = m[key];
+    plain.image = '';
+    svg.outerHTML = avatar(plain, img.getAttribute('data-suffix')).replace('viewBox="0 0 240 300"', 'viewBox="' + svg.getAttribute('viewBox') + '"');
+  }, true);
 
   /* ================================================================== 멤버: 3D 애니메이션 느낌의 캐릭터 */
   // look.style이 '3d'인 멤버에게 씁니다. 큰 머리와 큰 눈, 부드러운 명암(그라데이션과 흐림)으로 그립니다.
@@ -873,11 +884,15 @@
   function initCrew() {
     var root = $('#crew-root');
     if (!root) return;
-    var lead = D.members.filter(function (m) { return m.role; });
+    var lead = D.members.filter(function (m) { return m.role && m.status === 'student'; });
     var students = D.members.filter(function (m) { return m.status === 'student'; });
     var obs = D.members.filter(function (m) { return m.status === 'ob'; }).sort(function (a, b) { return a.cohort - b.cohort; });
     var ORDER = { '부장': 0, '차장': 1, '주장': 2 };
     lead.sort(function (a, b) { return (ORDER[a.role] || 9) - (ORDER[b.role] || 9); });
+    // OB 임원: 대표부터 직책 순서대로. 목록에 없는 직책은 맨 뒤에 둡니다.
+    var OB_ORDER = ['대표', '총무', '훈련부장', '홍보부장', '계획부장'];
+    function obRank(m) { var i = OB_ORDER.indexOf(m.role); return i < 0 ? OB_ORDER.length : i; }
+    var obLead = obs.filter(function (m) { return m.role; }).sort(function (a, b) { return obRank(a) - obRank(b); });
 
     function group(id, eyebrow, title, body, count) {
       return '<section class="crew-group" id="' + id + '" data-reveal><div class="crew-group__head"><div>' +
@@ -885,13 +900,17 @@
         '<h2 class="drc-heading heading-lg">' + title + '<span class="drc-dot">.</span></h2></div>' +
         '<p class="crew-group__count data-md drc-tnum">' + count + '</p></div>' + body + '</section>';
     }
-    var html = '';
-    html += group('officers', 'Officers · 2026', '올해의 임원',
-      '<div class="crew-grid crew-grid--lead">' + lead.map(function (m) {
+    // 임원 묶음: 직책을 위에 적고, 아래 명단에 있는 카드를 한 장 더 놓습니다
+    function leadGrid(list) {
+      return '<div class="crew-grid crew-grid--lead">' + list.map(function (m) {
         return '<div><p class="crew-role text-label"><span class="drc-speed" aria-hidden="true"></span>' + esc(m.role) + '</p>' + crewCard(m, { copy: true }) + '</div>';
-      }).join('') + '</div>', lead.length + '명');
+      }).join('') + '</div>';
+    }
+    var html = '';
+    html += group('officers', 'Student officers · 2026', '재학생 임원', leadGrid(lead), lead.length + '명');
     html += group('students', 'Current crew', '재학생 크루',
       '<div class="crew-grid">' + students.map(function (m) { return crewCard(m); }).join('') + '</div>', students.length + '명');
+    if (obLead.length) html += group('ob-officers', 'OB officers', 'OB 임원', leadGrid(obLead), obLead.length + '명');
     var byCohort = '', last = null;
     obs.forEach(function (m) {
       if (m.cohort !== last) { byCohort += (last === null ? '' : '</div>') + '<p class="crew-cohort data-md drc-tnum">' + m.cohort + '학번</p><div class="crew-grid">'; last = m.cohort; }

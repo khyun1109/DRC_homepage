@@ -4,12 +4,13 @@
  *   sample     예시 데이터가 남아 있는 곳. true인 동안 화면에 "예시" 안내가 붙습니다.
  *   contact    문의를 받는 곳. 비어 있으면 입부 문의 폼이 "아직 연결되지 않았습니다"라고 알립니다.
  *   members    멤버 한 사람이 한 줄. 연혁의 크루 시트가 id로 사람을 가리킵니다.
+ *   sheetSample  크루 시트의 예시 명단에만 나오는 예시 인물. 멤버 페이지에는 나오지 않습니다.
  *   regattas   대회 하나가 한 줄. results는 수상 기록, boats는 크루 시트(자리 → 멤버 id).
  *   course     DRC history의 코스. 연도 표지 하나가 한 줄.
  *   resources  자료실 목록.
  *
- * 실제 기록: 연혁·수상(regattas의 name/date/venue/results), 기사·영상 링크.
- * 예시:      멤버 전원(옛이야기 속 이름), 크루 시트의 자리 배정, 훈련 주간표.
+ * 실제 기록: 연혁·수상(regattas의 name/date/venue/results), 기사·영상 링크, OB 임원의 이름·학번·직책.
+ * 예시:      재학생 멤버(옛이야기 속 이름), OB 임원의 그림·자리·소개(임시), 크루 시트의 자리 배정과 그 인물, 훈련 주간표.
  */
 window.DRC_DATA = {
   sample: { members: true, crews: true, training: true, join: true },
@@ -22,96 +23,67 @@ window.DRC_DATA = {
     portal: 'https://my.dgist.ac.kr/'
   },
 
-  /* ------------------------------------------------------------------ 멤버 (전원 예시) */
+  /* ------------------------------------------------------------------ 멤버 (OB 임원은 실제 이름, 재학생은 예시) */
   // status: 'student' | 'ob'   seat: 'C' | 'S' | '7'…'2' | 'B'   side: 'stroke' | 'bow' | 'cox'
-  // role: 올해의 임원이면 '부장' | '차장' | '주장'
+  // role: 임원이면 직책을 적습니다. 재학생: '부장' | '차장' | '주장'   OB: '대표' | '총무' | '훈련부장' | '홍보부장' | '계획부장'
+  //       적힌 사람은 멤버 페이지의 "재학생 임원" / "OB 임원" 묶음에 이 순서대로 한 번 더 나옵니다.
   // visibility: 'full'(전체 공개) | 'field'(소속 비공개) | 'name'(이름만)
   // look: 캐릭터 그림이 나오기 전까지 쓰는 기본 캐릭터의 생김새. hair: short | crop | side | bob | long | pony
-  //       style: '3d'를 적으면 3D 애니메이션 느낌의 캐릭터로 그립니다(시험 중: 네 명에게만 적용).
-  // image: 캐릭터 그림이 생기면 그 경로를 적습니다(예: 'assets/img/crew/hong-gildong.png', 배경이 투명한 상반신 그림).
-  //        적으면 기본 캐릭터 대신 그 그림이 카드에 들어갑니다. 자리 번호와 배경은 그대로 남습니다.
+  //       style: '3d'를 적으면 3D 애니메이션 느낌의 캐릭터로 그립니다(시험 중).
+  //       seed: 다른 사람의 id를 적으면 그 사람과 똑같은 기본 캐릭터가 나옵니다(얼굴형과 표정이 id에서 정해지기 때문입니다).
+  // image: 캐릭터 그림 파일의 경로(예: 'assets/img/crew/hong-gildong.svg'). SVG와 PNG 모두 됩니다.
+  //        적으면 기본 캐릭터 대신 그 그림이 카드에 들어갑니다. 카드의 바탕, 원, 자리 번호, 노는 그대로 남습니다.
+  //        그림은 사람만, 배경은 투명하게, 240×274 비율의 상반신으로 그립니다(아래 끝이 카드 아래 끝에 맞닿습니다).
+  //        지우면 look대로 그린 기본 캐릭터로 돌아갑니다.
   members: [
-    { id: 'hong-gildong', name: '홍길동', cohort: 14, status: 'ob', seat: 'S', side: 'stroke', visibility: 'full',
-      now: '반도체 기업 · 공정 엔지니어',
-      career: ['2019– 반도체 기업 공정 엔지니어'], education: ['DGIST 기초학부 학사', 'DGIST 석사'],
-      rowing: ['2014–2018 활동', '2017 주장'],
-      honours: [{ regatta: '2018-univ-13', event: '에이트 2,000m', result: '금메달' }, { regatta: '2026-univ-21', event: '졸업생 에이트', result: '동메달' }],
-      look: { style: '3d', hair: 'short', skin: 'a' } },
-    { id: 'seong-chunhyang', name: '성춘향', cohort: 15, status: 'ob', seat: 'C', side: 'cox', visibility: 'full',
-      now: 'IT 기업 · 소프트웨어 엔지니어',
-      career: ['2020– IT 기업 소프트웨어 엔지니어'], education: ['DGIST 기초학부 학사'],
-      rowing: ['2015–2019 활동', '에이트·너클포어 콕스'],
-      honours: [{ regatta: '2018-univ-13', event: '에이트 2,000m', result: '금메달' }, { regatta: '2018-univ-13', event: '남자 너클포어', result: '1위' }, { regatta: '2026-univ-21', event: '졸업생 에이트', result: '동메달' }],
-      look: { style: '3d', hair: 'long', skin: 'b', mic: true } },
-    { id: 'lee-mongryong', name: '이몽룡', cohort: 14, status: 'ob', seat: '7', side: 'bow', visibility: 'full',
-      now: 'DGIST · 박사과정',
-      career: ['2020– DGIST 박사과정'], education: ['DGIST 기초학부 학사', 'DGIST 석사'],
-      rowing: ['2014–2018 활동', '2016 부장'],
-      honours: [{ regatta: '2018-univ-13', event: '에이트 2,000m', result: '금메달' }],
-      look: { style: '3d', hair: 'side', skin: 'a', glasses: true } },
-    { id: 'im-kkeokjeong', name: '임꺽정', cohort: 15, status: 'ob', seat: '6', side: 'stroke', visibility: 'full',
-      now: '자동차 기업 · 연구원',
-      career: ['2021– 자동차 기업 연구원'], education: ['DGIST 기초학부 학사', 'DGIST 석사'],
-      rowing: ['2015–2019 활동', '2018 주장'],
-      honours: [{ regatta: '2018-univ-13', event: '에이트 2,000m', result: '금메달' }, { regatta: '2018-univ-13', event: '남자 너클포어', result: '1위' }, { regatta: '2026-univ-21', event: '졸업생 에이트', result: '동메달' }],
-      look: { hair: 'crop', skin: 'b' } },
-    { id: 'jeon-uchi', name: '전우치', cohort: 15, status: 'ob', seat: '5', side: 'bow', visibility: 'full',
-      now: '로봇 스타트업 · 창업',
-      career: ['2022– 로봇 스타트업 공동 창업'], education: ['DGIST 기초학부 학사'],
-      rowing: ['2015–2019 활동'],
-      honours: [{ regatta: '2018-univ-13', event: '에이트 2,000m', result: '금메달' }, { regatta: '2018-univ-13', event: '남자 너클포어', result: '1위' }, { regatta: '2026-univ-21', event: '졸업생 에이트', result: '동메달' }],
-      look: { hair: 'short', skin: 'a', glasses: true } },
-    { id: 'jang-gilsan', name: '장길산', cohort: 16, status: 'ob', seat: '4', side: 'stroke', visibility: 'field',
-      now: '정부출연연구소 · 연구원',
-      career: ['연구소 연구원'], education: ['DGIST 기초학부 학사', '박사'],
-      rowing: ['2016–2020 활동'],
-      honours: [{ regatta: '2018-univ-13', event: '에이트 2,000m', result: '금메달' }, { regatta: '2026-univ-21', event: '졸업생 에이트', result: '동메달' }],
-      look: { hair: 'side', skin: 'b' } },
-    { id: 'park-munsu', name: '박문수', cohort: 16, status: 'ob', seat: '3', side: 'bow', visibility: 'full',
-      now: '특허법인 · 변리사',
-      career: ['2023– 특허법인 변리사'], education: ['DGIST 기초학부 학사'],
-      rowing: ['2016–2019 활동', '2019 부장'],
-      honours: [{ regatta: '2018-univ-13', event: '에이트 2,000m', result: '금메달' }, { regatta: '2026-univ-21', event: '졸업생 에이트', result: '동메달' }],
-      look: { hair: 'crop', skin: 'a', glasses: true } },
-    { id: 'kim-seondal', name: '김선달', cohort: 16, status: 'ob', seat: '2', side: 'stroke', visibility: 'full',
-      now: '해외 대학 · 박사후연구원',
-      career: ['2025– 해외 대학 박사후연구원'], education: ['DGIST 기초학부 학사', 'DGIST 박사'],
-      rowing: ['2016–2020 활동'],
-      honours: [{ regatta: '2018-univ-13', event: '에이트 2,000m', result: '금메달' }],
-      look: { hair: 'short', skin: 'b' } },
-    { id: 'sim-cheong', name: '심청', cohort: 17, status: 'ob', seat: 'B', side: 'bow', visibility: 'full',
-      now: '바이오 기업 · 연구원',
-      career: ['2023– 바이오 기업 연구원'], education: ['DGIST 기초학부 학사', 'DGIST 석사'],
-      rowing: ['2017–2021 활동'],
-      honours: [{ regatta: '2018-univ-13', event: '에이트 2,000m', result: '금메달' }, { regatta: '2018-univ-13', event: '남자 너클포어', result: '1위' }, { regatta: '2026-univ-21', event: '졸업생 에이트', result: '동메달' }],
-      look: { hair: 'bob', skin: 'a' } },
-    { id: 'pyeonggang', name: '평강', cohort: 17, status: 'ob', seat: 'S', side: 'stroke', visibility: 'full',
-      now: '제약 기업 · 임상 연구',
-      career: ['2022– 제약 기업 임상 연구'], education: ['DGIST 기초학부 학사', '석사'],
-      rowing: ['2017–2020 활동', '여자 너클포어 스트로크'],
-      honours: [{ regatta: '2018-univ-13', event: '여자 너클포어', result: '3위' }],
-      look: { style: '3d', hair: 'pony', skin: 'a' } },
-    { id: 'ondal', name: '온달', cohort: 18, status: 'ob', seat: '6', side: 'stroke', visibility: 'field',
-      now: '배터리 · 셀 개발',
-      career: ['배터리 기업 셀 개발'], education: ['DGIST 기초학부 학사'],
-      rowing: ['2018–2022 활동'],
-      honours: [{ regatta: '2026-univ-21', event: '졸업생 에이트', result: '동메달' }],
-      look: { hair: 'crop', skin: 'b' } },
-    { id: 'bari', name: '바리', cohort: 19, status: 'ob', seat: 'B', side: 'bow', visibility: 'name',
-      now: '', career: [], education: [], rowing: ['2019–2023 활동'], honours: [],
-      look: { hair: 'bob', skin: 'b' } },
+    // ---- OB 임원. 이름·학번·직책은 실제입니다. 그림과 자리는 예시 인물의 것을 빌린 임시 값이고, 소개도 임시로 적어 두었습니다.
+    { id: 'kim-beomdo', name: '김범도', cohort: 16, status: 'ob', role: '대표', seat: '4', side: 'stroke', visibility: 'full',
+      now: 'DRC OB 대표',
+      career: [], education: ['DGIST 16학번'],
+      rowing: ['OB 모임을 대표하고 재학생 크루와 OB를 잇습니다'],
+      honours: [],
+      look: { hair: 'side', skin: 'b', seed: 'jang-gilsan' } },
+    { id: 'nam-jinhwa', name: '남진화', cohort: 14, status: 'ob', role: '총무', seat: 'S', side: 'stroke', visibility: 'full',
+      now: 'DRC OB 총무',
+      career: [], education: ['DGIST 14학번'],
+      rowing: ['OB 회비와 살림을 맡습니다'],
+      honours: [],
+      look: { style: '3d', hair: 'short', skin: 'a', seed: 'hong-gildong' } },
+    { id: 'choi-minyong', name: '최민용', cohort: 15, status: 'ob', role: '훈련부장', seat: '6', side: 'stroke', visibility: 'full',
+      now: 'DRC OB 훈련부장',
+      career: [], education: ['DGIST 15학번'],
+      rowing: ['OB 승정과 훈련을 챙깁니다'],
+      honours: [],
+      image: 'assets/img/crew/im-kkeokjeong.svg',
+      look: { hair: 'crop', skin: 'b', seed: 'im-kkeokjeong' } },
+    { id: 'won-jaehui', name: '원재희', cohort: 16, status: 'ob', role: '홍보부장', seat: '2', side: 'stroke', visibility: 'full',
+      now: 'DRC OB 홍보부장',
+      career: [], education: ['DGIST 16학번'],
+      rowing: ['DRC의 소식과 기록을 알립니다'],
+      honours: [],
+      look: { hair: 'short', skin: 'b', seed: 'kim-seondal' } },
+    { id: 'yu-gyeonghyeon', name: '유경현', cohort: 17, status: 'ob', role: '계획부장', seat: 'B', side: 'bow', visibility: 'full',
+      now: 'DRC OB 계획부장',
+      career: [], education: ['DGIST 17학번'],
+      rowing: ['OB 행사와 일정을 계획합니다'],
+      honours: [],
+      image: 'assets/img/crew/yu-gyeonghyeon.webp',
+      look: { hair: 'short', skin: 'a' } },
 
+    // ---- 재학생 (예시)
     { id: 'gyeonu', name: '견우', cohort: 23, status: 'student', role: '부장', seat: 'S', side: 'stroke', visibility: 'full',
       now: 'DGIST 기초학부 4학년',
       career: [], education: ['DGIST 기초학부 재학'],
       rowing: ['2024– 활동', '2026 부장'],
       honours: [{ regatta: '2026-univ-21', event: '남자 재학생 너클포어', result: '결승 6위' }],
+      image: 'assets/img/crew/gyeonu.svg',
       look: { hair: 'side', skin: 'a' } },
     { id: 'jiknyeo', name: '직녀', cohort: 23, status: 'student', role: '차장', seat: 'C', side: 'cox', visibility: 'full',
       now: 'DGIST 기초학부 4학년',
       career: [], education: ['DGIST 기초학부 재학'],
       rowing: ['2024– 활동', '2026 차장', '너클포어 콕스'],
       honours: [{ regatta: '2026-univ-21', event: '남자 재학생 너클포어', result: '결승 6위' }],
+      image: 'assets/img/crew/jiknyeo.svg',
       look: { hair: 'pony', skin: 'b', mic: true } },
     { id: 'heungbu', name: '흥부', cohort: 24, status: 'student', role: '주장', seat: '3', side: 'bow', visibility: 'full',
       now: 'DGIST 기초학부 3학년',
@@ -145,6 +117,34 @@ window.DRC_DATA = {
       now: 'DGIST 대학원 석사과정',
       career: [], education: ['DGIST 대학원 재학'], rowing: ['2026– 활동'], honours: [],
       look: { hair: 'side', skin: 'b', glasses: true } }
+  ],
+
+  /* ------------------------------------------------------------------ 크루 시트에만 나오는 예시 인물 */
+  // 아래 대회의 크루 시트(boats)가 아직 예시 명단이라, 그 자리를 채우는 옛이야기 속 인물을 여기에 남겨 둡니다.
+  // 멤버 페이지와 메인의 명단에는 나오지 않습니다. 실제 크루 명단이 들어오면 이 목록을 통째로 지웁니다.
+  sheetSample: [
+    { id: 'hong-gildong', name: '홍길동', cohort: 14, seat: 'S', visibility: 'full', now: '반도체 기업 · 공정 엔지니어',
+      image: 'assets/img/crew/hong-gildong.svg', look: { style: '3d', hair: 'short', skin: 'a' } },
+    { id: 'seong-chunhyang', name: '성춘향', cohort: 15, seat: 'C', visibility: 'full', now: 'IT 기업 · 소프트웨어 엔지니어',
+      image: 'assets/img/crew/seong-chunhyang.svg', look: { style: '3d', hair: 'long', skin: 'b', mic: true } },
+    { id: 'lee-mongryong', name: '이몽룡', cohort: 14, seat: '7', visibility: 'full', now: 'DGIST · 박사과정',
+      image: 'assets/img/crew/lee-mongryong.svg', look: { style: '3d', hair: 'side', skin: 'a', glasses: true } },
+    { id: 'im-kkeokjeong', name: '임꺽정', cohort: 15, seat: '6', visibility: 'full', now: '자동차 기업 · 연구원',
+      image: 'assets/img/crew/im-kkeokjeong.svg', look: { hair: 'crop', skin: 'b' } },
+    { id: 'jeon-uchi', name: '전우치', cohort: 15, seat: '5', visibility: 'full', now: '로봇 스타트업 · 창업',
+      look: { hair: 'short', skin: 'a', glasses: true } },
+    { id: 'jang-gilsan', name: '장길산', cohort: 16, seat: '4', visibility: 'field', now: '정부출연연구소 · 연구원',
+      look: { hair: 'side', skin: 'b' } },
+    { id: 'park-munsu', name: '박문수', cohort: 16, seat: '3', visibility: 'full', now: '특허법인 · 변리사',
+      look: { hair: 'crop', skin: 'a', glasses: true } },
+    { id: 'kim-seondal', name: '김선달', cohort: 16, seat: '2', visibility: 'full', now: '해외 대학 · 박사후연구원',
+      look: { hair: 'short', skin: 'b' } },
+    { id: 'sim-cheong', name: '심청', cohort: 17, seat: 'B', visibility: 'full', now: '바이오 기업 · 연구원',
+      image: 'assets/img/crew/sim-cheong.svg', look: { hair: 'bob', skin: 'a' } },
+    { id: 'pyeonggang', name: '평강', cohort: 17, seat: 'S', visibility: 'full', now: '제약 기업 · 임상 연구',
+      image: 'assets/img/crew/pyeonggang.svg', look: { style: '3d', hair: 'pony', skin: 'a' } },
+    { id: 'ondal', name: '온달', cohort: 18, seat: '6', visibility: 'field', now: '배터리 · 셀 개발',
+      look: { hair: 'crop', skin: 'b' } }
   ],
 
   /* ------------------------------------------------------------------ 대회 (기록은 실제, 자리 배정은 예시) */
