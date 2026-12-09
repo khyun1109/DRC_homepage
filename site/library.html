@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="ko" id="top">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>자료실 — DRC | DGIST Rowing Club</title>
+<meta name="description" content="조정 입문 용어집, 훈련 기록지, 영상과 기사. DGIST 조정부 DRC의 자료실.">
+<meta name="robots" content="noindex"><!-- 공개 전이라 검색에 잡히지 않게 막아 둡니다. 푸는 법은 tools/site-address.js에 있습니다. -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="DRC — DGIST Rowing Club">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:title" content="자료실 — DRC | DGIST Rowing Club">
+<meta property="og:description" content="조정 입문 용어집, 훈련 기록지, 영상과 기사. DGIST 조정부 DRC의 자료실.">
+<meta property="og:image" content="assets/img/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="새벽 수면 위를 젓는 DGIST 조정부의 에이트">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#f8fbfe">
+<link rel="icon" href="assets/logo/drc-logo-deep.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,700;1,900&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="assets/css/tokens.css">
+<link rel="stylesheet" href="assets/css/components.css">
+<link rel="stylesheet" href="assets/css/site.css">
+<script>document.documentElement.className += ' js';</script>
+</head>
+<body data-page="library">
+<a class="skip text-button" href="#main">본문 바로가기</a>
+
+<header class="drc-header site-header" data-theme="day">
+  <a class="drc-brand" href="index.html" aria-label="DRC 홈">
+    <img class="site-logo site-logo--deep" src="assets/logo/drc-logo-deep.svg" alt="" width="70" height="46">
+    <img class="site-logo site-logo--white" src="assets/logo/drc-logo-white.svg" alt="" width="70" height="46">
+    <span class="drc-brand__name text-label" lang="en">DGIST<br>Rowing Club</span>
+  </a>
+  <nav class="drc-nav site-nav" id="site-nav" aria-label="주 메뉴">
+    <a class="text-button" href="index.html">클럽 소개</a>
+    <a class="text-button" href="crew.html">멤버</a>
+    <a class="text-button" href="history.html" lang="en">DRC history</a>
+    <a class="text-button" href="library.html" aria-current="page">자료실</a>
+  </nav>
+  <a class="drc-button drc-button--sm text-button" href="join.html"><svg viewBox="0 0 24 24" aria-hidden="true"><g fill="currentColor"><path d="m3 2 4.4 1.4 3.3 4.4-1.5 1.5L21.4 21l-1.3 1.3L8 10.6l-1.4 1.3-3.8-4.8Z"/><path d="m21 2-4.4 1.4-3.3 4.4 1.5 1.5L2.6 21l1.3 1.3L16 10.6l1.4 1.3 3.8-4.8Z"/></g></svg>입부 문의</a>
+  <button class="site-menu" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="메뉴 열기"><span></span><span></span></button>
+</header>
+
+<main id="main">
+
+  <section class="page-hero" data-theme="day">
+    <div class="wrap">
+      <p class="drc-eyebrow text-label" lang="en"><span class="drc-speed" aria-hidden="true"></span>Crew library</p>
+      <p class="page-hero__title display-title" lang="en" aria-hidden="true">Library</p>
+      <h1 class="drc-heading heading-xl">자료실<span class="drc-dot">.</span></h1>
+      <p class="drc-lead text-lead">첫 노를 잡기 전 펼쳐 볼 용어집부터 크루와 함께 쓴 경기 기록까지.</p>
+    </div>
+  </section>
+
+  <section class="section" data-theme="day">
+    <div class="wrap">
+      <div class="lib-tools">
+        <div class="lib-tools__chips" role="group" aria-label="자료 종류">
+          <button class="drc-chip text-button" type="button" data-kind="" aria-pressed="true">전체</button>
+          <button class="drc-chip text-button" type="button" data-kind="pdf" aria-pressed="false">PDF</button>
+          <button class="drc-chip text-button" type="button" data-kind="guide" aria-pressed="false">가이드</button>
+          <button class="drc-chip text-button" type="button" data-kind="video" aria-pressed="false">영상</button>
+          <button class="drc-chip text-button" type="button" data-kind="article" aria-pressed="false">기사</button>
+        </div>
+        <div class="lib-tools__search">
+          <label class="drc-sr" for="lib-search">자료 검색</label>
+          <input class="drc-input text-body-sm" id="lib-search" type="search" placeholder="자료 검색" autocomplete="off">
+        </div>
+      </div>
+      <p class="lib-count text-body-sm" id="lib-count" aria-live="polite"></p>
+      <ul class="drc-resources" id="resources"></ul>
+      <p class="drc-resources__empty text-lead" hidden>조건에 맞는 자료가 없습니다.</p>
+      <p class="lib-note text-body-sm"><strong>연락망과 회계처럼 부원끼리만 보는 자료는 여기에 올리지 않습니다.</strong> 로그인 없이 열리는 사이트이기 때문입니다. 필요한 자료가 있으면 <a href="join.html">문의</a>해 주세요.</p>
+    </div>
+  </section>
+
+</main>
+
+<footer class="site-footer" data-theme="night">
+  <div class="wrap">
+    <div class="site-footer__top">
+      <div>
+        <img class="site-footer__logo" src="assets/logo/drc-logo-white.svg" alt="DRC — DGIST Rowing Club" width="208" height="138">
+        <p class="site-footer__motto text-body-sm">2013년에 첫 노를 저은 DGIST 조정부. 졸업한 뒤에도 같은 배를 탑니다.</p>
+      </div>
+      <nav aria-label="바닥 메뉴">
+        <h2 class="text-label" lang="en">Menu</h2>
+        <ul class="text-button">
+          <li><a href="index.html">클럽 소개</a></li>
+          <li><a href="crew.html">멤버</a></li>
+          <li><a href="history.html" lang="en">DRC history</a></li>
+          <li><a href="library.html">자료실</a></li>
+        </ul>
+      </nav>
+      <div>
+        <h2 class="text-label" lang="en">Contact</h2>
+        <ul class="text-button">
+          <li><a href="join.html">입부 문의</a></li>
+          <li><a href="join.html#ob">OB 등록</a></li>
+          <li><a href="https://my.dgist.ac.kr/" target="_blank" rel="noopener">DGIST 학생포털</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="site-footer__base text-label" lang="en">
+      <span>© 2013–2026 DGIST Rowing Club</span>
+      <a href="#top">Back to top ↑</a>
+    </div>
+  </div>
+</footer>
+
+<script src="assets/js/drc.js"></script>
+<script src="assets/js/data.js"></script>
+<script src="assets/js/site.js"></script>
+</body>
+</html>

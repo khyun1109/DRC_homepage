@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="ko" id="top">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>멤버 — DRC | DGIST Rowing Club</title>
+<meta name="description" content="DGIST 조정부 DRC의 재학생과 OB. 한 배를 탔던 모든 사람의 지금과 조정부에서의 자리를 소개합니다.">
+<meta name="robots" content="noindex"><!-- 공개 전이라 검색에 잡히지 않게 막아 둡니다. 푸는 법은 tools/site-address.js에 있습니다. -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="DRC — DGIST Rowing Club">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:title" content="멤버 — DRC | DGIST Rowing Club">
+<meta property="og:description" content="DGIST 조정부 DRC의 재학생과 OB. 한 배를 탔던 모든 사람의 지금과 조정부에서의 자리를 소개합니다.">
+<meta property="og:image" content="assets/img/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="새벽 수면 위를 젓는 DGIST 조정부의 에이트">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#f8fbfe">
+<link rel="icon" href="assets/logo/drc-logo-deep.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,700;1,900&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="assets/css/tokens.css">
+<link rel="stylesheet" href="assets/css/components.css">
+<link rel="stylesheet" href="assets/css/site.css">
+<script>document.documentElement.className += ' js';</script>
+</head>
+<body data-page="crew">
+<a class="skip text-button" href="#main">본문 바로가기</a>
+
+<header class="drc-header site-header" data-theme="day">
+  <a class="drc-brand" href="index.html" aria-label="DRC 홈">
+    <img class="site-logo site-logo--deep" src="assets/logo/drc-logo-deep.svg" alt="" width="70" height="46">
+    <img class="site-logo site-logo--white" src="assets/logo/drc-logo-white.svg" alt="" width="70" height="46">
+    <span class="drc-brand__name text-label" lang="en">DGIST<br>Rowing Club</span>
+  </a>
+  <nav class="drc-nav site-nav" id="site-nav" aria-label="주 메뉴">
+    <a class="text-button" href="index.html">클럽 소개</a>
+    <a class="text-button" href="crew.html" aria-current="page">멤버</a>
+    <a class="text-button" href="history.html" lang="en">DRC history</a>
+    <a class="text-button" href="library.html">자료실</a>
+  </nav>
+  <a class="drc-button drc-button--sm text-button" href="join.html"><svg viewBox="0 0 24 24" aria-hidden="true"><g fill="currentColor"><path d="m3 2 4.4 1.4 3.3 4.4-1.5 1.5L21.4 21l-1.3 1.3L8 10.6l-1.4 1.3-3.8-4.8Z"/><path d="m21 2-4.4 1.4-3.3 4.4 1.5 1.5L2.6 21l1.3 1.3L16 10.6l1.4 1.3 3.8-4.8Z"/></g></svg>입부 문의</a>
+  <button class="site-menu" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="메뉴 열기"><span></span><span></span></button>
+</header>
+
+<main id="main">
+
+  <section class="page-hero" data-theme="day">
+    <div class="wrap">
+      <p class="drc-eyebrow text-label" lang="en"><span class="drc-speed" aria-hidden="true"></span>DRC members</p>
+      <p class="page-hero__title display-title" lang="en" aria-hidden="true">Crew</p>
+      <h1 class="drc-heading heading-xl">한 배를 탔던 모든 사람<span class="drc-dot">.</span></h1>
+      <p class="drc-lead text-lead">재학생과 OB를 한 명단에 둡니다. 카드를 누르면 그 사람의 이력이, 수상 기록을 누르면 그날의 크루 시트가 열립니다.</p>
+    </div>
+  </section>
+
+  <div class="filters" data-theme="day">
+    <div class="wrap filters__row">
+      <div class="filters__group" role="group" aria-label="구분">
+        <span class="filters__label text-label">구분</span>
+        <button class="drc-chip text-button" type="button" data-filter="status" data-value="" aria-pressed="true">전체</button>
+        <button class="drc-chip text-button" type="button" data-filter="status" data-value="student" aria-pressed="false">재학생</button>
+        <button class="drc-chip text-button" type="button" data-filter="status" data-value="ob" aria-pressed="false">OB</button>
+      </div>
+      <div class="filters__group" role="group" aria-label="자리">
+        <span class="filters__label text-label">자리</span>
+        <button class="drc-chip text-button" type="button" data-filter="side" data-value="" aria-pressed="true">전체</button>
+        <button class="drc-chip text-button" type="button" data-filter="side" data-value="stroke" aria-pressed="false">스트로크 사이드</button>
+        <button class="drc-chip text-button" type="button" data-filter="side" data-value="bow" aria-pressed="false">바우 사이드</button>
+        <button class="drc-chip text-button" type="button" data-filter="side" data-value="cox" aria-pressed="false">콕스</button>
+      </div>
+      <div class="filters__search">
+        <label class="drc-sr" for="crew-search">이름, 학번, 하는 일로 찾기</label>
+        <input class="drc-input text-body-sm" id="crew-search" type="search" placeholder="이름, 학번, 하는 일로 찾기" autocomplete="off">
+      </div>
+    </div>
+  </div>
+
+  <section class="section" data-theme="day">
+    <div class="wrap">
+      <p class="sample text-body-sm" data-sample="members" style="margin-bottom:var(--space-6)">예시 인물입니다 — 옛이야기 속 이름으로 채워 두었습니다</p>
+      <div id="crew-root"></div>
+    </div>
+  </section>
+
+  <section class="note-band" data-theme="day">
+    <div class="wrap note-band__grid">
+      <div data-reveal>
+        <p class="drc-eyebrow text-label" lang="en"><span class="drc-speed" aria-hidden="true"></span>Missing a seat?</p>
+        <h2 class="drc-heading heading-lg">명단에 없는 OB라면 알려 주세요<span class="drc-dot">.</span></h2>
+        <p class="drc-copy text-body">활동한 해와 탔던 자리를 알려 주시면 명단과 크루 시트에 올립니다. 캐릭터는 본인 동의를 받은 뒤에 그리고, 원본 사진은 사이트에 올리지 않습니다.</p>
+        <p style="margin-top:var(--space-5)"><a class="drc-button text-button" href="join.html#ob">OB 등록</a></p>
+      </div>
+      <div data-reveal style="--reveal-delay:.1s">
+        <h2 class="text-label" style="color:var(--ink-subtle);margin-bottom:var(--space-3)">공개 범위</h2>
+        <ul class="levels text-body-sm">
+          <li><strong>전체 공개</strong><span>이름, 학번, 캐릭터, 현재 소속, 이력</span></li>
+          <li><strong>소속 비공개</strong><span>이름, 학번, 캐릭터, 분야만</span></li>
+          <li><strong>이름만</strong><span>이름, 학번, 기본 실루엣</span></li>
+        </ul>
+        <p class="text-body-sm" style="margin-top:var(--space-3);color:var(--ink-muted)">사람마다 직접 고르고, 언제든 바꾸거나 내릴 수 있습니다.</p>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="site-footer" data-theme="night">
+  <div class="wrap">
+    <div class="site-footer__top">
+      <div>
+        <img class="site-footer__logo" src="assets/logo/drc-logo-white.svg" alt="DRC — DGIST Rowing Club" width="208" height="138">
+        <p class="site-footer__motto text-body-sm">2013년에 첫 노를 저은 DGIST 조정부. 졸업한 뒤에도 같은 배를 탑니다.</p>
+      </div>
+      <nav aria-label="바닥 메뉴">
+        <h2 class="text-label" lang="en">Menu</h2>
+        <ul class="text-button">
+          <li><a href="index.html">클럽 소개</a></li>
+          <li><a href="crew.html">멤버</a></li>
+          <li><a href="history.html" lang="en">DRC history</a></li>
+          <li><a href="library.html">자료실</a></li>
+        </ul>
+      </nav>
+      <div>
+        <h2 class="text-label" lang="en">Contact</h2>
+        <ul class="text-button">
+          <li><a href="join.html">입부 문의</a></li>
+          <li><a href="join.html#ob">OB 등록</a></li>
+          <li><a href="https://my.dgist.ac.kr/" target="_blank" rel="noopener">DGIST 학생포털</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="site-footer__base text-label" lang="en">
+      <span>© 2013–2026 DGIST Rowing Club</span>
+      <a href="#top">Back to top ↑</a>
+    </div>
+  </div>
+</footer>
+
+<script src="assets/js/drc.js"></script>
+<script src="assets/js/data.js"></script>
+<script src="assets/js/site.js"></script>
+</body>
+</html>

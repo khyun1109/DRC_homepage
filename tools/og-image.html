@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>DRC — 공유용 미리보기 그림의 원본</title>
+<!--
+  카카오톡이나 SNS에 사이트 주소를 붙였을 때 뜨는 그림(site/assets/img/og.png, 1200×630)의 원본입니다.
+  메인 히어로의 새벽 수면을 그대로 가져다 쓰므로, 히어로를 고치면 이 그림도 다시 찍어야 합니다.
+
+  다시 찍는 법: 프로젝트 폴더에서
+    node tools/make-og-image.js
+  (설치된 Chrome이나 Edge를 화면 없이 띄워 이 페이지를 찍습니다.)
+-->
+<base href="../site/">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,700;1,900&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="assets/css/tokens.css">
+<link rel="stylesheet" href="assets/css/components.css">
+<link rel="stylesheet" href="assets/css/site.css">
+<style>
+  html, body { width: 1200px; height: 630px; min-height: 0; margin: 0; overflow: hidden; }
+  .hero { width: 1200px; height: 630px; min-height: 0; margin-top: 0; padding-top: 0; --water-h: 232px; }
+  .hero__body { justify-content: flex-start; padding-block: 54px 0; }
+  .wrap { max-width: none; padding-inline: 72px; }
+  .og__brand { display: flex; align-items: center; gap: 18px; color: #fff; }
+  .og__brand img { display: block; width: 104px; height: auto; }
+  .og__brand span { padding-left: 18px; border-left: 2px solid #ffffff59; font-size: 21px; line-height: 1.15; letter-spacing: 0.14em; text-transform: uppercase; }
+  /* 글은 모두 하늘에, 물 위에는 배만 둡니다 */
+  .hero .display-hero { margin-top: 58px; font-size: 156px; white-space: nowrap; }
+  .hero .display-hero span { display: inline; }
+  .hero .hero__lead { margin-top: 30px; max-width: none; font-size: 31px; }
+</style>
+</head>
+<body data-page="home">
+
+<section class="hero" data-theme="night">
+  <div class="dawn" aria-hidden="true">
+    <div class="dawn__sky"></div>
+    <div class="dawn__stars"></div>
+    <div class="dawn__sun"></div>
+    <div class="dawn__shore"></div>
+    <div class="dawn__water">
+      <div class="dawn__ripple dawn__ripple--far"></div>
+      <div class="dawn__ripple dawn__ripple--mid"></div>
+      <div class="dawn__lane"><svg class="dawn__boat" viewBox="0 0 1000 150"></svg></div>
+      <div class="dawn__ripple dawn__ripple--near"></div>
+    </div>
+  </div>
+  <div class="wrap hero__body">
+    <p class="og__brand">
+      <img src="assets/logo/drc-logo-white.svg" alt="">
+      <span class="text-label" lang="en">DGIST<br>Rowing Club</span>
+    </p>
+    <h1 class="display-hero" lang="en"><span>Row as</span> <span class="hero__accent">one.</span></h1>
+    <p class="hero__lead text-lead"><strong>DGIST 조정부</strong> · 2013년 창단</p>
+  </div>
+</section>
+
+<script src="assets/js/drc.js"></script>
+<script src="assets/js/data.js"></script>
+<script src="assets/js/site.js"></script>
+</body>
+</html>

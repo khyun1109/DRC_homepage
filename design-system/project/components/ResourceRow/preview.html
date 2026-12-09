@@ -1,0 +1,56 @@
+<!-- @dsCard group="자료실 · 입부" height=520 width=800 -->
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>ResourceRow — preview</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;1,800;1,900&display=swap">
+<style>
+  .pv { min-height: 100vh; padding: var(--space-6); }
+  .pv__chips { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-bottom: var(--space-5); }
+</style>
+</head>
+<body>
+<section class="pv">
+  <div class="pv__chips" role="group" aria-label="자료 종류">
+    <button class="drc-chip text-button" type="button" data-kind="" aria-pressed="true">전체</button>
+    <button class="drc-chip text-button" type="button" data-kind="pdf" aria-pressed="false">PDF</button>
+    <button class="drc-chip text-button" type="button" data-kind="guide" aria-pressed="false">가이드</button>
+    <button class="drc-chip text-button" type="button" data-kind="video" aria-pressed="false">영상</button>
+    <button class="drc-chip text-button" type="button" data-kind="article" aria-pressed="false">기사</button>
+  </div>
+  <ul class="drc-resources">
+    <li class="drc-resource" data-kind="pdf guide">
+      <span class="drc-resource__icon"><svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M5 2.7h9l4.7 4.7v13.9H5zM14 2.7v5h4.7M8 12h7.5M8 15.6h6"/></g></svg></span>
+      <div>
+        <p class="drc-resource__meta text-body-sm"><span>PDF · A4 1쪽</span><span>DRC 자료실</span></p>
+        <h3 class="heading-md">조정 입문 용어집</h3>
+        <p class="drc-resource__desc text-body-sm">캐치부터 리커버리까지, 스트로크의 네 단계와 경기 종목 표기를 한 장에 정리했습니다.</p>
+      </div>
+      <a class="drc-link text-button" href="#">PDF 받기<svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-4-4 4 4 4-4M4 16v4h16v-4"/></g></svg></a>
+    </li>
+    <li class="drc-resource" data-kind="video">
+      <span class="drc-resource__icon"><svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="m10 8.5 5.2 3.5-5.2 3.5z"/></g></svg></span>
+      <div>
+        <p class="drc-resource__meta text-body-sm"><span>영상</span><span>DGIST</span></p>
+        <h3 class="heading-md">조정부원의 하루</h3>
+        <p class="drc-resource__desc text-body-sm">DGIST 조정부원이 직접 전하는 훈련 일상과 조정부에 관한 문답을 담은 브이로그입니다.</p>
+      </div>
+      <a class="drc-link text-button" href="#">영상 보기<svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M13 4h7v7m0-7-9 9"/><path d="M10 6H5v13h13v-5"/></g></svg></a>
+    </li>
+    <li class="drc-resource" data-kind="article">
+      <span class="drc-resource__icon"><svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M3.5 3h14v17.5h-12a2 2 0 0 1-2-2zm14 4h3v11.5a2 2 0 0 1-2 2h-2M6.5 7h8M6.5 10.5H10v3.8H6.5zm5 0h3m-3 3h3m-8 4h8"/></g></svg></span>
+      <div>
+        <p class="drc-resource__meta text-body-sm"><span>기사 · 2026.07.31</span><span>디지스트신문 DNA</span></p>
+        <h3 class="heading-md">탄금호에서 치른 첫 공식 레이스</h3>
+        <p class="drc-resource__desc text-body-sm">제21회 대학조정대회에 나선 DGIST 재학생과 졸업생 크루의 경기를 돌아봅니다.</p>
+      </div>
+      <a class="drc-link text-button" href="#">기사 읽기<svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M13 4h7v7m0-7-9 9"/><path d="M10 6H5v13h13v-5"/></g></svg></a>
+    </li>
+  </ul>
+</section>
+<script>
+  DRC.ResourceRow(document.querySelector('.pv'));
+</script>
+</body>
+</html>

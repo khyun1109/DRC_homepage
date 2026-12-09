@@ -1,0 +1,55 @@
+<!-- @dsCard group="자료실 · 입부" height=770 width=720 -->
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>JoinForm — preview</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;1,800;1,900&display=swap">
+<style>
+  .pv { min-height: 100vh; padding: var(--space-6); }
+</style>
+</head>
+<body>
+<section class="pv">
+  <form class="drc-form" novalidate>
+    <fieldset class="drc-field">
+      <legend class="text-button">어떤 문의인가요</legend>
+      <div class="drc-tabs" role="tablist" aria-label="문의 구분">
+        <button class="text-button" type="button" role="tab" aria-selected="true" data-track="student">재학생 입부</button>
+        <button class="text-button" type="button" role="tab" aria-selected="false" data-track="ob">OB 등록</button>
+      </div>
+    </fieldset>
+    <div class="drc-form__pair">
+      <div class="drc-field">
+        <label class="text-button" for="jf-name">이름</label>
+        <input class="drc-input text-body" id="jf-name" name="name" autocomplete="name" aria-describedby="jf-name-error" required>
+        <p class="drc-field__error text-body-sm" id="jf-name-error" hidden>이름을 적어 주세요.</p>
+      </div>
+      <div class="drc-field">
+        <label class="text-button" for="jf-cohort" id="jf-cohort-label">학번 · 과정</label>
+        <input class="drc-input text-body" id="jf-cohort" name="cohort" placeholder="예: 26학번 학부">
+      </div>
+    </div>
+    <div class="drc-field" id="jf-email-field">
+      <label class="text-button" for="jf-email">답장받을 이메일</label>
+      <input class="drc-input text-body" id="jf-email" name="email" type="email" autocomplete="email" aria-describedby="jf-email-error" required>
+      <p class="drc-field__error text-body-sm" id="jf-email-error" hidden>이메일 주소를 확인해 주세요.</p>
+    </div>
+    <div class="drc-field">
+      <label class="text-button" for="jf-message">문의 내용</label>
+      <textarea class="drc-input text-body" id="jf-message" name="message" aria-describedby="jf-message-hint"></textarea>
+      <p class="drc-field__hint text-body-sm" id="jf-message-hint">운동 경험이 없어도 됩니다. 궁금한 점을 편하게 적어 주세요.</p>
+    </div>
+    <div class="drc-field">
+      <label class="drc-check text-body-sm"><input type="checkbox" name="consent" aria-describedby="jf-consent-error" required><span>문의에 답하기 위한 이름·이메일 수집과 이용에 동의합니다.</span></label>
+      <p class="drc-field__error text-body-sm" id="jf-consent-error" hidden>문의에 답하려면 동의가 필요합니다.</p>
+    </div>
+    <div><button class="drc-button text-button" type="submit">문의 보내기</button></div>
+    <p class="drc-form__done text-body" role="status" hidden>문의가 접수되었습니다. 일주일 안에 답장드립니다.</p>
+  </form>
+</section>
+<script>
+  DRC.JoinForm(document.querySelector('.drc-form'));
+</script>
+</body>
+</html>

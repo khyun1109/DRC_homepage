@@ -1,0 +1,9 @@
+# Vercel이 이 컴퓨터에 남기는 연결 정보
+.vercel
+
+# 개인 설정과 운영체제가 만드는 파일
+.claude/settings.local.json
+node_modules/
+.DS_Store
+Thumbs.db
+desktop.ini

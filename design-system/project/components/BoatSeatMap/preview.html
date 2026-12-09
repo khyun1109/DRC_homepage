@@ -1,0 +1,52 @@
+<!-- @dsCard group="DRC history" height=540 width=800 -->
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>BoatSeatMap — preview</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;1,800;1,900&display=swap">
+<style>
+  .pv { min-height: 100vh; padding: var(--space-6); }
+  .drc-boat__scroll { padding-top: var(--space-6); }
+</style>
+</head>
+<body>
+<section class="pv" data-theme="night">
+  <div class="drc-boat">
+    <div class="drc-boat__head">
+      <div>
+        <p class="drc-eyebrow text-label"><span class="drc-speed" aria-hidden="true"></span>Crew sheet · 2018.07.27–28 · Misari</p>
+        <h3 class="drc-heading heading-lg">제13회 대학조정대회</h3>
+      </div>
+      <div class="drc-tabs" role="tablist" aria-label="출전한 배"></div>
+    </div>
+    <div class="drc-boat__scroll">
+      <div class="drc-boat__water">
+        <svg viewBox="0 0 800 240" aria-hidden="true"></svg>
+        <div class="drc-boat__seats" role="group" aria-label="자리"></div>
+        <div class="drc-boat__tip" role="status" hidden></div>
+      </div>
+    </div>
+    <div class="drc-boat__foot">
+      <div class="drc-results"></div>
+      <p class="drc-boat__note text-body-sm">예시 명단입니다. 실제 크루 명단이 모이면 바꿉니다.</p>
+    </div>
+  </div>
+</section>
+<script>
+  // Sample crews. In production: a regatta's boats[] with each seat's member looked up (plan/04-history.md).
+  DRC.BoatSeatMap(document.querySelector('.drc-boat'), [
+    { event: '에이트 2,000m', class: '8+', result: { medal: 'gold', rank: 1, label: '금메달' }, crew: {
+      C: { name: '성춘향', cohort: '15학번', now: 'IT 기업 · 소프트웨어 엔지니어' }, S: { name: '홍길동', cohort: '14학번', now: '반도체 기업 · 공정 엔지니어' },
+      7: { name: '이몽룡', cohort: '14학번', now: 'DGIST 박사과정' }, 6: { name: '임꺽정', cohort: '15학번', now: '자동차 기업 · 연구원' },
+      5: { name: '전우치', cohort: '15학번', now: '로봇 스타트업 · 창업' }, 4: { name: '장길산', cohort: '16학번', now: '정부출연연구소 · 연구원' },
+      3: { name: '박문수', cohort: '16학번', now: '변리사' }, 2: { name: '김선달', cohort: '16학번', now: '해외 대학 · 박사후연구원' },
+      B: { name: '심청', cohort: '17학번', now: '바이오 기업 · 연구원' } } },
+    { event: '남자 너클포어', class: 'K4+', result: { medal: 'gold', rank: 1, label: '1위' }, crew: {
+      C: { name: '성춘향', cohort: '15학번', now: 'IT 기업 · 소프트웨어 엔지니어' }, S: { name: '임꺽정', cohort: '15학번', now: '자동차 기업 · 연구원' },
+      3: { name: '전우치', cohort: '15학번', now: '로봇 스타트업 · 창업' }, 2: null,
+      B: { name: '심청', cohort: '17학번', now: '바이오 기업 · 연구원' } } }
+  ]);
+</script>
+</body>
+</html>

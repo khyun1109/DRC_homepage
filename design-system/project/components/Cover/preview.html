@@ -1,0 +1,50 @@
+<!-- @dsCard height=288 -->
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>DRC</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;1,800;1,900&display=swap">
+<style>
+  html, body { margin: 0; height: 100%; }
+  body { background: var(--ground); color: var(--ink); font-family: var(--font-sans); overflow: hidden; }
+  .cover { position: relative; width: 960px; height: 288px; overflow: hidden; }
+  .art { position: absolute; top: 0; left: 480px; width: 480px; height: 288px; }
+  .art svg { display: block; width: 480px; height: 288px; }
+  .water { fill: var(--ground-tint); }
+  .lane-a { fill: var(--brand-mark); }
+  .lane-b { fill: var(--brand-sky); }
+  .lane-c { fill: var(--brand-blue); }
+  .buoy { fill: var(--accent); }
+  .words { position: absolute; left: var(--space-6); bottom: var(--space-5); max-width: 440px; }
+  .name { margin: 0; font-family: var(--font-display); font-size: 120px; line-height: 0.9; font-weight: 900; font-style: italic; letter-spacing: -0.02em; color: var(--ink); }
+  .tag { margin: var(--space-3) 0 0 4px; font-size: 14px; line-height: 20px; color: var(--ink-muted); }
+</style>
+</head>
+<body>
+<div class="cover">
+  <div class="art" aria-hidden="true">
+    <svg viewBox="0 0 480 288" width="480" height="288">
+      <!--
+        blocks      ground-tint water 480×288 (the tint, the whole right half) · brand-mark lane 96 tall (the deep DGIST blue, largest) · brand-sky lane 48 tall · brand-blue lane 72 tall — lanes ≈ a fifth of 960×288, with the water just over a third
+        arrangement three lanes of unequal height stacked on the water, left ends staggered like crews at different marks, all bleeding off the right edge; every left end cut at the wordmark's 13° lean
+        pattern     a dot grid at one spacing step, from "레인 부표선(점선)은 코스와 보트가 있는 화면에만 쓴다": buoy lines in accent in the two gutters between lanes — 2 × 18 dots
+        scales      lane heights 4 / 2 / 3 × space-5 (24px); gutters and top/bottom margins space-5 and half of it; buoy pitch space-5; square corners (the system's radii are near-square)
+      -->
+      <polygon class="water" points="66.5,0 480,0 480,288 0,288"/>
+      <polygon class="lane-a" points="110.2,24 480,24 480,120 88,120"/>
+      <polygon class="lane-b" points="179.1,132 480,132 480,180 168,180"/>
+      <polygon class="lane-c" points="136.6,192 480,192 480,264 120,264"/>
+      <g class="buoy">
+        <circle cx="60" cy="126" r="3"/><circle cx="84" cy="126" r="3"/><circle cx="108" cy="126" r="3"/><circle cx="132" cy="126" r="3"/><circle cx="156" cy="126" r="3"/><circle cx="180" cy="126" r="3"/><circle cx="204" cy="126" r="3"/><circle cx="228" cy="126" r="3"/><circle cx="252" cy="126" r="3"/><circle cx="276" cy="126" r="3"/><circle cx="300" cy="126" r="3"/><circle cx="324" cy="126" r="3"/><circle cx="348" cy="126" r="3"/><circle cx="372" cy="126" r="3"/><circle cx="396" cy="126" r="3"/><circle cx="420" cy="126" r="3"/><circle cx="444" cy="126" r="3"/><circle cx="468" cy="126" r="3"/>
+        <circle cx="48" cy="186" r="3"/><circle cx="72" cy="186" r="3"/><circle cx="96" cy="186" r="3"/><circle cx="120" cy="186" r="3"/><circle cx="144" cy="186" r="3"/><circle cx="168" cy="186" r="3"/><circle cx="192" cy="186" r="3"/><circle cx="216" cy="186" r="3"/><circle cx="240" cy="186" r="3"/><circle cx="264" cy="186" r="3"/><circle cx="288" cy="186" r="3"/><circle cx="312" cy="186" r="3"/><circle cx="336" cy="186" r="3"/><circle cx="360" cy="186" r="3"/><circle cx="384" cy="186" r="3"/><circle cx="408" cy="186" r="3"/><circle cx="432" cy="186" r="3"/><circle cx="456" cy="186" r="3"/>
+      </g>
+    </svg>
+  </div>
+  <div class="words">
+    <h1 class="name">DRC</h1>
+    <p class="tag">DGIST Rowing Club — Row as one. Est. 2013.</p>
+  </div>
+</div>
+</body>
+</html>

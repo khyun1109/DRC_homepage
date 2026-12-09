@@ -1,0 +1,135 @@
+<!-- @dsCard group="멤버" height=520 width=920 -->
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>CrewCard — preview</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;1,800;1,900&display=swap">
+<style>
+  .pv { min-height: 100vh; padding: var(--space-6); }
+  .pv__row { display: flex; flex-wrap: wrap; gap: var(--space-6); }
+  .pv__note { margin-top: var(--space-5); color: var(--ink-subtle); }
+  .face { fill: none; stroke: #1f2030; stroke-width: 2.5; stroke-linecap: round; }
+  .mic { fill: none; stroke: #ffffff; stroke-width: 3; stroke-linecap: round; }
+</style>
+</head>
+<body>
+<section class="pv">
+  <div class="pv__row">
+
+    <article class="drc-crew" data-flipped="false">
+      <div class="drc-crew__inner">
+        <div class="drc-crew__face">
+          <div class="drc-crew__art">
+            <svg viewBox="0 0 240 240" aria-hidden="true">
+              <defs><clipPath id="suit-a"><path d="M34 240c4-44 34-66 86-66s82 22 86 66Z"/></clipPath></defs>
+              <circle class="drc-crew__disc" cx="120" cy="118" r="84"/>
+              <path class="drc-crew__suit" d="M34 240c4-44 34-66 86-66s82 22 86 66Z"/>
+              <rect class="drc-crew__stripe" clip-path="url(#suit-a)" x="0" y="206" width="240" height="14"/>
+              <path class="drc-crew__skin" d="M104 148h32v28q-16 14-32 0Z"/>
+              <circle class="drc-crew__skin" cx="84" cy="116" r="7"/><circle class="drc-crew__skin" cx="156" cy="116" r="7"/>
+              <ellipse class="drc-crew__skin" cx="120" cy="112" rx="36" ry="40"/>
+              <path class="drc-crew__hair" d="M82 108c-4-32 14-50 40-50s42 18 36 50c-4-14-12-22-24-26-14 8-30 10-42 8-6 4-8 10-10 18Z"/>
+              <ellipse class="drc-crew__hair" cx="106" cy="117" rx="3.5" ry="4.5"/><ellipse class="drc-crew__hair" cx="134" cy="117" rx="3.5" ry="4.5"/>
+              <path class="face" d="M108 133q12 9 24 0"/>
+            </svg>
+            <span class="drc-crew__seat drc-seat drc-seat--badge data-md" aria-label="주 포지션 스트로크">S</span>
+            <span class="drc-crew__status text-label">OB</span>
+          </div>
+          <div class="drc-crew__body">
+            <h3 class="heading-md">홍길동</h3>
+            <p class="drc-crew__meta text-body-sm">14학번 · 스트로크</p>
+            <p class="drc-crew__now text-body-sm">반도체 기업 · 공정 엔지니어</p>
+          </div>
+        </div>
+        <div class="drc-crew__face drc-crew__face--back">
+          <div class="drc-crew__back-name"><span class="drc-seat drc-seat--badge data-md">S</span><h3 class="heading-md">홍길동</h3></div>
+          <dl class="drc-crew__facts">
+            <dt class="text-label">Now</dt><dd class="text-body-sm">반도체 기업 공정 엔지니어 (2019–)</dd>
+            <dt class="text-label">Education</dt><dd class="text-body-sm">DGIST 기초학부 학사 · 석사</dd>
+            <dt class="text-label">Rowing</dt><dd class="text-body-sm">2014–2018 활동 · 2017 주장</dd>
+            <dt class="text-label">Honours</dt><dd class="text-body-sm">2018 제13회 대학조정대회 에이트 2,000m 금메달</dd>
+          </dl>
+        </div>
+      </div>
+      <button class="drc-crew__toggle" type="button" aria-pressed="false" aria-label="홍길동 이력 보기"></button>
+    </article>
+
+    <article class="drc-crew" data-flipped="false">
+      <div class="drc-crew__inner">
+        <div class="drc-crew__face">
+          <div class="drc-crew__art">
+            <svg viewBox="0 0 240 240" aria-hidden="true">
+              <defs><clipPath id="suit-b"><path d="M40 240c4-42 32-62 80-62s76 20 80 62Z"/></clipPath></defs>
+              <circle class="drc-crew__disc" cx="120" cy="118" r="84"/>
+              <path class="drc-crew__hair" d="M76 150c-12-52 6-94 44-94s56 42 44 94Z"/>
+              <path class="drc-crew__suit" d="M40 240c4-42 32-62 80-62s76 20 80 62Z"/>
+              <rect class="drc-crew__stripe" clip-path="url(#suit-b)" x="0" y="208" width="240" height="14"/>
+              <path class="drc-crew__skin drc-crew__skin--b" d="M106 150h28v28q-14 12-28 0Z"/>
+              <ellipse class="drc-crew__skin drc-crew__skin--b" cx="120" cy="114" rx="34" ry="38"/>
+              <path class="drc-crew__hair" d="M84 118c-4-34 12-54 36-54s40 20 36 54c-8-10-12-22-14-32-16 12-38 16-50 14-4 6-6 12-8 18Z"/>
+              <ellipse class="drc-crew__hair" cx="107" cy="119" rx="3.5" ry="4.5"/><ellipse class="drc-crew__hair" cx="133" cy="119" rx="3.5" ry="4.5"/>
+              <path class="face" d="M110 134q10 8 20 0"/>
+              <path class="mic" d="M156 116q6 26-20 28"/><circle cx="134" cy="144" r="4" fill="#ffffff"/>
+            </svg>
+            <span class="drc-crew__seat drc-seat drc-seat--badge data-md" aria-label="주 포지션 콕스">C</span>
+            <span class="drc-crew__status text-label">Crew</span>
+          </div>
+          <div class="drc-crew__body">
+            <h3 class="heading-md">성춘향</h3>
+            <p class="drc-crew__meta text-body-sm">24학번 · 콕스</p>
+            <p class="drc-crew__now text-body-sm">DGIST 기초학부 재학</p>
+          </div>
+        </div>
+        <div class="drc-crew__face drc-crew__face--back">
+          <div class="drc-crew__back-name"><span class="drc-seat drc-seat--badge data-md">C</span><h3 class="heading-md">성춘향</h3></div>
+          <dl class="drc-crew__facts">
+            <dt class="text-label">Now</dt><dd class="text-body-sm">DGIST 기초학부 3학년</dd>
+            <dt class="text-label">Rowing</dt><dd class="text-body-sm">2024– 활동 · 2026 차장</dd>
+            <dt class="text-label">Races</dt><dd class="text-body-sm">2026 제21회 대학조정대회 출전</dd>
+          </dl>
+        </div>
+      </div>
+      <button class="drc-crew__toggle" type="button" aria-pressed="false" aria-label="성춘향 이력 보기"></button>
+    </article>
+
+    <article class="drc-crew" data-flipped="false">
+      <div class="drc-crew__inner">
+        <div class="drc-crew__face">
+          <div class="drc-crew__art">
+            <svg viewBox="0 0 240 240" aria-hidden="true">
+              <defs><clipPath id="suit-c"><path d="M34 240c4-44 34-66 86-66s82 22 86 66Z"/></clipPath></defs>
+              <circle class="drc-crew__disc" cx="120" cy="118" r="84"/>
+              <path class="drc-crew__suit" d="M34 240c4-44 34-66 86-66s82 22 86 66Z"/>
+              <rect class="drc-crew__stripe" clip-path="url(#suit-c)" x="0" y="206" width="240" height="14"/>
+              <path class="drc-crew__shade" d="M104 148h32v28q-16 14-32 0Z"/>
+              <ellipse class="drc-crew__shade" cx="120" cy="112" rx="36" ry="40"/>
+            </svg>
+            <span class="drc-crew__seat drc-seat drc-seat--badge data-md" aria-label="주 포지션 5번">5</span>
+            <span class="drc-crew__status text-label">OB</span>
+          </div>
+          <div class="drc-crew__body">
+            <h3 class="heading-md">임꺽정</h3>
+            <p class="drc-crew__meta text-body-sm">15학번 · 5번</p>
+            <p class="drc-crew__now text-body-sm">기본 실루엣 · 공개 범위 "이름만"</p>
+          </div>
+        </div>
+        <div class="drc-crew__face drc-crew__face--back">
+          <div class="drc-crew__back-name"><span class="drc-seat drc-seat--badge data-md">5</span><h3 class="heading-md">임꺽정</h3></div>
+          <dl class="drc-crew__facts">
+            <dt class="text-label">Rowing</dt><dd class="text-body-sm">2015–2019 활동</dd>
+            <dt class="text-label">Honours</dt><dd class="text-body-sm">2018 제13회 대학조정대회 에이트 2,000m 금메달</dd>
+          </dl>
+        </div>
+      </div>
+      <button class="drc-crew__toggle" type="button" aria-pressed="false" aria-label="임꺽정 이력 보기"></button>
+    </article>
+
+  </div>
+  <p class="pv__note text-body-sm">예시 인물과 자리 표시용 그림입니다. 카드를 누르면 뒤집힙니다.</p>
+</section>
+<script>
+  DRC.CrewCard(document.querySelector('.pv'));
+</script>
+</body>
+</html>

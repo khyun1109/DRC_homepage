@@ -1,0 +1,38 @@
+<!-- @dsCard group="DRC history" height=480 width=880 -->
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>HistoryCourse — preview</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;1,800;1,900&display=swap">
+</head>
+<body>
+<section class="drc-course" data-theme="night" tabindex="0" aria-label="DRC history 코스. 스크롤하면 배가 2013년부터 지금까지 나아갑니다.">
+  <div class="drc-course__track">
+    <div class="drc-course__stage">
+      <div class="drc-course__head">
+        <p class="drc-eyebrow text-label"><span class="drc-speed" aria-hidden="true"></span>DRC history · 2013 — 2026</p>
+        <p class="drc-course__year display-title drc-tnum">2013</p>
+      </div>
+      <div class="drc-course__water" aria-hidden="true"><div class="drc-course__strip"></div></div>
+      <svg class="drc-course__boat" viewBox="0 0 440 200" aria-hidden="true"></svg>
+      <ul class="drc-course__events" aria-live="polite"></ul>
+      <ol class="drc-course__rail" aria-label="연도로 이동"></ol>
+    </div>
+  </div>
+</section>
+<script>
+  // One entry per year marker on the course. In production this comes from the regatta data (plan/04-history.md).
+  DRC.HistoryCourse(document.querySelector('.drc-course'), [
+    { y: '2013', events: [{ n: 'DGIST 조정부 창단', r: '스크롤하면 첫 스트로크가 시작됩니다.' }] },
+    { y: '2015', events: [{ n: '세계명문대학 조정축제', r: '실내조정 2,000m 릴레이 남자부 은메달', m: ['silver', '2'] }, { n: '수상 마라톤 14km', r: '네 대학의 선수들이 한 배로 완주' }] },
+    { y: '2016', events: [{ n: '대학조정대회', r: '종합 우승', m: ['gold', '1'] }] },
+    { y: '2017', events: [{ n: '대학조정대회', r: '종합 우승 · 2연패', m: ['gold', '1'] }, { n: '제43회 장보고기 전국조정대회', r: '부산 서낙동강 출전' }] },
+    { y: '2018', events: [{ n: '제13회 대학조정대회 · 미사리', r: '종합 우승 3연패 · 에이트 2,000m 금메달', m: ['gold', '1'] }] },
+    { y: '2020–23', quiet: true, events: [{ n: '멈춘 구간', r: '코로나19로 단체 훈련과 대회가 끊겼습니다.' }] },
+    { y: '2024', events: [{ n: '다시 한 배에', r: '선배들이 신입 부원을 다시 모으고 훈련을 재개' }] },
+    { y: '2026', events: [{ n: '제21회 대학조정대회 · 탄금호', r: '졸업생 에이트 동메달', m: ['bronze', '3'] }, { n: '학생단체 승격', r: '재학생 너클포어 결승 6위 · 4:09.93' }] }
+  ]);
+</script>
+</body>
+</html>

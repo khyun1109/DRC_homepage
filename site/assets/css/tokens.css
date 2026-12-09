@@ -1,0 +1,94 @@
+/* tokens.json에서 만든 파일입니다. 직접 고치지 말고 tools/sync-design-system.js를 다시 실행하세요. */
+:root, [data-theme="day"] {
+  --brand-deep: #012169;
+  --brand-blue: #0072ce;
+  --brand-sky: #5bc2e7;
+  --brand-mark: #012169;
+  --ground: #f8fbfe;
+  --ground-raised: #ffffff;
+  --ground-tint: #e2effb;
+  --ground-hover: #e6f3fa;
+  --ink: #102944;
+  --ink-muted: #405672;
+  --ink-subtle: #4f637a;
+  --line: #c2d2e1;
+  --line-strong: #566b81;
+  --accent: #0072ce;
+  --focus: #157fc9;
+  --action: #012169;
+  --action-hover: #0a2b50;
+  --on-action: #ffffff;
+  --on-deep: #ffffff;
+  --on-sky: #102944;
+  --on-medal: #ffffff;
+  --medal-gold: #846200;
+  --medal-silver: #5a6e82;
+  --medal-bronze: #9a4f1e;
+  --danger: #b3261e;
+  --shadow-lift: 0 4px 20px #021b382b;
+  --shadow-drop: 0 15px 19px #0a2c4e1a;
+}
+[data-theme="night"] {
+  --brand-deep: #012169;
+  --brand-blue: #0072ce;
+  --brand-sky: #5bc2e7;
+  --brand-mark: #ffffff;
+  --ground: #03152e;
+  --ground-raised: #0a2b50;
+  --ground-tint: #143c65;
+  --ground-hover: #1c4773;
+  --ink: #f7fbff;
+  --ink-muted: #a9c9e5;
+  --ink-subtle: #8fb0d0;
+  --line: #1c4773;
+  --line-strong: #7fa3c7;
+  --accent: #5bc2e7;
+  --focus: #5bc2e7;
+  --action: #5bc2e7;
+  --action-hover: #7fcfec;
+  --on-action: #102944;
+  --on-deep: #ffffff;
+  --on-sky: #102944;
+  --on-medal: #03152e;
+  --medal-gold: #f2cf63;
+  --medal-silver: #c3d0dc;
+  --medal-bronze: #e39a66;
+  --danger: #ffb4a9;
+  --shadow-lift: 0 4px 20px #021b382b;
+  --shadow-drop: 0 15px 19px #0a2c4e1a;
+}
+:root {
+  --space-1: 0.25rem;
+  --space-2: 0.55rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2.4rem;
+  --space-7: 4rem;
+  --space-section: 6.9rem;
+  --space-side: 6rem;
+  --radius-xs: 2px;
+  --radius-sm: 0.25rem;
+  --radius-md: 0.35rem;
+  --radius-round: 50%;
+  --size-control: 3rem;
+  --size-control-sm: 2.55rem;
+  --size-seat: 2.75rem;
+  --size-header: 4.65rem;
+  --size-frame: 93rem;
+  --font-display: "Barlow Condensed", Impact, sans-serif;
+  --font-sans: Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans CJK KR", "Malgun Gothic", Arial, sans-serif;
+}
+.display-hero { font-family: var(--font-display); font-size: 136px; line-height: 0.79; font-weight: 900; font-style: italic; letter-spacing: -0.037em; }
+.display-title { font-family: var(--font-display); font-size: 88px; line-height: 0.9; font-weight: 900; font-style: italic; letter-spacing: -0.03em; }
+.display-numeral { font-family: var(--font-display); font-size: 72px; line-height: 0.9; font-weight: 900; font-style: italic; letter-spacing: -0.02em; }
+.data-lg { font-family: var(--font-display); font-size: 40px; line-height: 1; font-weight: 700; }
+.data-md { font-family: var(--font-display); font-size: 22px; line-height: 1.1; font-weight: 700; }
+.text-label { font-family: var(--font-display); font-size: 14px; line-height: 1.2; font-weight: 700; letter-spacing: 0.15em; }
+.heading-xl { font-family: var(--font-sans); font-size: 58px; line-height: 1.17; font-weight: 850; letter-spacing: -0.077em; }
+.heading-lg { font-family: var(--font-sans); font-size: 32px; line-height: 1.4; font-weight: 750; letter-spacing: -0.055em; }
+.heading-md { font-family: var(--font-sans); font-size: 22px; line-height: 1.4; font-weight: 750; letter-spacing: -0.055em; }
+.text-lead { font-family: var(--font-sans); font-size: 20px; line-height: 1.62; font-weight: 650; letter-spacing: -0.045em; }
+.text-body { font-family: var(--font-sans); font-size: 16px; line-height: 1.7; font-weight: 400; letter-spacing: -0.03em; }
+.text-body-sm { font-family: var(--font-sans); font-size: 14px; line-height: 1.6; font-weight: 500; letter-spacing: -0.025em; }
+.text-button { font-family: var(--font-sans); font-size: 15.2px; line-height: 1.3; font-weight: 750; letter-spacing: -0.02em; }

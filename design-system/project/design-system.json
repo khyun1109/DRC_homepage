@@ -1,0 +1,128 @@
+{
+  "v": 3,
+  "layout": "files",
+  "createdOnFiles": {
+    "v": 1,
+    "at": "2026-12-08T06:05:05Z"
+  },
+  "title": "DRC (DGIST Rowing Club) 홈페이지 디자인 시스템",
+  "namespace": "DRC",
+  "libraries": [],
+  "sections": {},
+  "groups": [
+    "Logos",
+    "Icons"
+  ],
+  "assetGroups": {
+    "Logos": {
+      "name": "Logos",
+      "tile": "l",
+      "order": [
+        "drc-mark-deep.svg",
+        "drc-mark-white.svg"
+      ],
+      "files": {
+        "drc-mark-deep.svg": {
+          "name": "drc-mark-deep.svg",
+          "blob": "37443669520033c2e0cf153ae7cc9242",
+          "size": 447,
+          "type": "image/svg+xml"
+        },
+        "drc-mark-white.svg": {
+          "name": "drc-mark-white.svg",
+          "blob": "a37e090ecddb8c30f7a5c6d504ed131b",
+          "size": 447,
+          "type": "image/svg+xml"
+        }
+      }
+    },
+    "Icons": {
+      "name": "Icons",
+      "tile": "s",
+      "order": [
+        "oars.svg",
+        "pin.svg",
+        "external.svg",
+        "search.svg",
+        "download.svg",
+        "file.svg",
+        "logbook.svg",
+        "book.svg",
+        "video.svg",
+        "article.svg"
+      ],
+      "files": {
+        "oars.svg": {
+          "name": "oars.svg",
+          "blob": "a8f2db307488eece84b74ddae665297e",
+          "size": 263,
+          "type": "image/svg+xml"
+        },
+        "pin.svg": {
+          "name": "pin.svg",
+          "blob": "36d6c8fb2b84d827fdb0274f23bf7d67",
+          "size": 226,
+          "type": "image/svg+xml"
+        },
+        "external.svg": {
+          "name": "external.svg",
+          "blob": "a1593803359acaa42a2fcb8c0efcb505",
+          "size": 237,
+          "type": "image/svg+xml"
+        },
+        "search.svg": {
+          "name": "search.svg",
+          "blob": "2291933d3c4122e6aaa950d6e417e55f",
+          "size": 217,
+          "type": "image/svg+xml"
+        },
+        "download.svg": {
+          "name": "download.svg",
+          "blob": "5427a61ea15ef50bbbc3de8e3b24b0a5",
+          "size": 220,
+          "type": "image/svg+xml"
+        },
+        "file.svg": {
+          "name": "file.svg",
+          "blob": "f87501776f17c3c18ef99ce54a25919c",
+          "size": 218,
+          "type": "image/svg+xml"
+        },
+        "logbook.svg": {
+          "name": "logbook.svg",
+          "blob": "d18351fe93ac83f6b4ab3a0f990fcee1",
+          "size": 248,
+          "type": "image/svg+xml"
+        },
+        "book.svg": {
+          "name": "book.svg",
+          "blob": "206d645e2ae3a5e17b26d1cff2b67758",
+          "size": 260,
+          "type": "image/svg+xml"
+        },
+        "video.svg": {
+          "name": "video.svg",
+          "blob": "e032d36744182ed4c39f4c3d9cf8692b",
+          "size": 242,
+          "type": "image/svg+xml"
+        },
+        "article.svg": {
+          "name": "article.svg",
+          "blob": "3f5105b28730d1c909d2b5a4b08e3b45",
+          "size": 274,
+          "type": "image/svg+xml"
+        }
+      }
+    }
+  },
+  "blobs": {},
+  "docs": {
+    "sections": []
+  },
+  "lastChange": {
+    "by": "Claude",
+    "at": "2026-12-08T06:30:03Z",
+    "via": "Claude Code",
+    "note": "동작 번들(bundle.js) 추가, 프리뷰를 실제 동작하도록 연결, 카드 폭·높이 조정"
+  }
+}
