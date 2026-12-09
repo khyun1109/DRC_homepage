@@ -1052,49 +1052,324 @@
     if (location.hash) setTimeout(fromHash, 120);
   }
 
-  // 크루 시트: 대회에 나간 배를 위에서 본 그림으로 보여 주고, 자리마다 누가 탔는지 알려 줍니다.
+  /* ================================================================== 크루 시트: 비스듬히 내려다본 배 */
+  // 배를 실제에 가까운 치수(미터)로 세운 다음, 선미 쪽 45도 위에서 원근으로 비춰 흰 선으로 그립니다.
+  // 선체는 채우지 않아 안쪽의 자리와 레일, 반대편 뱃전이 비쳐 보입니다.
+  // 좌표: x는 선미에서 선수 쪽, y는 좌현 쪽, z는 위쪽이고 수면이 z = 0입니다.
+  // cls: '8+' | 'K4+' | '4+' | '4-' | '4x' | '2-' | '2x' | '1x'. tall: 좁은 화면에 맞춘, 더 가파르게 세운 구도.
+  // keep: 그림 위에 얹힌 글이 차지한 네모들([x0, y0, x1, y1], 그림의 단위). 배가 그 밑으로 들어가지 않게 줄여 놓습니다.
+  // 돌려주는 값: { w, h: 그림 크기, svg: svg 안쪽 마크업, seats: [{ seat, x, y }], stern, bow } — 위치는 그림 크기에 대한 %
+  var CLASS_EN = { '8+': 'Eight', 'K4+': 'Knuckle four', '4+': 'Coxed four', '4-': 'Coxless four', '4x': 'Quad', '2-': 'Pair', '2x': 'Double', '1x': 'Single' };
+  var SHELL_BOX = { wide: [1120, 500], tall: [640, 680] };   // 그림의 크기: 넓은 화면, 좁은 화면
+  function shell3d(cls, tall, keep) {
+    var m = /^(K)?(\d)(x)?([+-])?$/.exec(cls || '8+') || [0, '', '8', '', '+'];
+    var n = +m[2] || 8, knuckle = !!m[1], scull = !!m[3], cox = m[4] === '+';
+    var RAD = Math.PI / 180, GAP = 1.4, i, j;
+    var aft = knuckle ? 1.4 : n >= 8 ? 2.3 : n >= 4 ? 2.9 : 3, fore = knuckle ? 2.2 : n >= 8 ? 2.9 : n >= 4 ? 3.4 : 3.3;
+    var coxLen = cox ? 1.15 : 0.35, L = aft + coxLen + n * GAP + fore, x0 = aft, xb = L - fore;
+    var B = knuckle ? 0.92 : n >= 8 ? 0.6 : n >= 4 ? 0.52 : n >= 2 ? 0.42 : 0.32;
+    var HS = knuckle ? 0.3 : n >= 8 ? 0.21 : n >= 4 ? 0.19 : 0.16, DR = knuckle ? 0.12 : n >= 8 ? 0.13 : 0.1, zSeat = HS - 0.08;
+
+    // 선체의 모양: 뱃전의 반폭, 뱃전 높이, 용골 깊이, 그리고 한 단면 위의 점
+    function half(x) { var u = 2 * x / L - 1, a = Math.abs(u); return B / 2 * Math.pow(Math.max(0, 1 - Math.pow(a, u < 0 ? 3.6 : 3)), 1.1); }
+    function sheer(x) { return HS * (1 - 0.3 * Math.pow(Math.abs(2 * x / L - 1), 3.5)); }
+    function keel(x) { var a = Math.abs(2 * x / L - 1); return -DR * Math.pow(Math.max(0, 1 - Math.pow(a, 2.6)), 0.75) + 0.06 * Math.pow(a, 8); }
+    function sect(x, t, s) {   // t: 0 = 뱃전, 1 = 용골. s: 좌현 1, 우현 -1
+      var b = half(x), zs = sheer(x), zk = keel(x), a = t * Math.PI / 2;
+      if (knuckle) {   // 너클: 옆판과 바닥이 꺾여 만나는 단면
+        var zc = zk + 0.4 * (zs - zk);
+        return t < 0.5 ? [x, s * b * (1 - 0.3 * t), zs + (zc - zs) * t * 2] : [x, s * b * 0.85 * (2 - 2 * t), zc + (zk - zc) * (2 * t - 1)];
+      }
+      return [x, s * b * Math.pow(Math.cos(a), 0.62), zs - (zs - zk) * Math.pow(Math.sin(a), 0.95)];
+    }
+
+    // 카메라: 배의 축과 psi만큼 어긋난 방향에서, eps만큼 내려다봅니다. 선미가 가깝고 선수가 멉니다.
+    var W = SHELL_BOX[tall ? 'tall' : 'wide'][0], H = SHELL_BOX[tall ? 'tall' : 'wide'][1];
+    var psi = (tall ? 27 : 45) * RAD, eps = (tall ? 40 : 29) * RAD, far = L * 1.05 + 6;
+    var Fx = Math.cos(psi), Fy = Math.sin(psi), Rx = Math.sin(psi), Ry = -Math.cos(psi), ce = Math.cos(eps), se = Math.sin(eps);
+    var cx = L / 2 - far * ce * Fx, cy = -far * ce * Fy, cz = 0.2 + far * se;
+    function cam(p) {
+      var vx = p[0] - cx, vy = p[1] - cy, vz = p[2] - cz, fh = vx * Fx + vy * Fy, d = fh * ce - vz * se;
+      return [(vx * Rx + vy * Ry) / d, -(fh * se + vz * ce) / d, d];
+    }
+    var items = [], fit = [], box = [1e9, 1e9, -1e9, -1e9];
+    function add(kind, pts, o) {   // o.close: 닫힌 도형, o.seat: 그 자리의 묶음에 넣기, o.loose: 그림 맞춤에서 빼기
+      var q = pts.map(cam);
+      o = o || {};
+      if (!o.loose) q.forEach(function (p) { fit.push(p); box[0] = Math.min(box[0], p[0]); box[1] = Math.min(box[1], p[1]); box[2] = Math.max(box[2], p[0]); box[3] = Math.max(box[3], p[1]); });
+      items.push({ k: kind, q: q, o: o });
+    }
+
+    // 선체: 뱃전, 용골, 옆구리의 세로선, 물과 만나는 선
+    var N = 60, xs = [];
+    for (i = 0; i <= N; i++) xs.push(L * i / N);
+    function along(t, s) { return xs.map(function (x) { return sect(x, t, s); }); }
+    [1, -1].forEach(function (s) {
+      add('edge', along(0, s));
+      add(knuckle ? 'chine' : 'line', along(0.5, s));
+      var wl = [];
+      xs.forEach(function (x) {
+        if (keel(x) >= 0) return;
+        var lo = 0, hi = 1;
+        for (j = 0; j < 16; j++) { var mid = (lo + hi) / 2; if (sect(x, mid, s)[2] > 0) lo = mid; else hi = mid; }
+        wl.push([x, sect(x, lo, s)[1], 0]);
+      });
+      add('water', wl);
+      // 조종석 안쪽 가장자리: 뱃전에 두께를 줍니다
+      var rim = [];
+      for (j = 0; j <= 30; j++) { var x = x0 + (xb - x0) * j / 30; rim.push([x, s * (half(x) - 0.035), sheer(x) - 0.012]); }
+      add('line', rim);
+    });
+    add('line', along(1, 1));
+    // 유리처럼 옅게 비치는 면: 선체 전체와, 조금 더 짙은 앞뒤 덮개
+    add('glass', along(0, 1).concat(along(0, -1).reverse()), { close: 1 });
+    [[0, x0], [xb, L]].forEach(function (e) {
+      var side = [];
+      for (j = 0; j <= 20; j++) side.push(e[0] + (e[1] - e[0]) * j / 20);
+      add('glass', side.map(function (x) { return sect(x, 0, 1); }).concat(side.slice().reverse().map(function (x) { return sect(x, 0, -1); })), { close: 1 });
+    });
+    add('shade', xs.map(function (x) { return [x, half(x) * 1.5 + 0.06, 0]; }).concat(xs.slice().reverse().map(function (x) { return [x, -half(x) * 1.5 - 0.06, 0]; })), { close: 1, loose: 1 });
+    function rib(x) {
+      var p = [], t;
+      for (t = 0; t <= 10; t++) p.push(sect(x, t / 10, 1));
+      for (t = 9; t >= 0; t--) p.push(sect(x, t / 10, -1));
+      return p;
+    }
+    // 덮개(캔버스): 가운데가 솟은 면이라, 가로 띠와 등줄기를 그어 둥근 느낌을 냅니다
+    function crown(x) { return 0.18 * half(x) + 0.01; }
+    function arc(x) {
+      var p = [], b = half(x), zs = sheer(x), c = crown(x);
+      for (j = 0; j <= 12; j++) p.push([x, b * Math.cos(Math.PI * j / 12), zs + c * Math.sin(Math.PI * j / 12)]);
+      return p;
+    }
+    function ridge(a, b) {
+      var p = [];
+      for (j = 0; j <= 16; j++) { var x = a + (b - a) * j / 16; p.push([x, 0, sheer(x) + crown(x)]); }
+      return p;
+    }
+    add('edge', arc(x0)); add('line', arc(x0 * 0.64)); add('line', arc(x0 * 0.3)); add('line', ridge(0, x0));
+    add('edge', arc(xb)); add('line', arc(xb + fore * 0.34)); add('line', arc(xb + fore * 0.66)); add('line', ridge(xb, L));
+    add('line', rib(x0)); add('line', rib(xb));
+    add('edge', [[0, 0, keel(0)], [0, 0, sheer(0)]]); add('edge', [[L, 0, keel(L)], [L, 0, sheer(L)]]);
+    var tip = cam([L + 0.05, 0, (keel(L) + sheer(L)) / 2]);
+    items.push({ k: 'ball', q: [tip], o: { r: 0.055 / tip[2] } });
+    if (!knuckle) add('edge', [[xb + 0.1, half(xb + 0.1) * 0.92, sheer(xb) + 0.02], [xb + 0.62, 0, sheer(xb + 0.62) + crown(xb + 0.62) + 0.1], [xb + 0.1, -half(xb + 0.1) * 0.92, sheer(xb) + 0.02]]);   // 물막이
+    var xf = x0 - 0.75;   // 선미 밑의 핀
+    add('line', [[xf - 0.16, 0, keel(xf - 0.16)], [xf + 0.02, 0, keel(xf) - 0.17], [xf + 0.2, 0, keel(xf) - 0.17], [xf + 0.28, 0, keel(xf + 0.28)]]);
+
+    // 자리: 콕스는 선미에서 선수를 보고 앉고, 조수는 스트로크부터 바우까지 선미를 보고 앉습니다
+    var seats = [], sp = scull ? 0.8 : 0.85, inb = scull ? 0.88 : 1.14, out = scull ? 2 : 2.58;
+    if (cox) seats.push({ seat: 'C', x: x0 + 0.52 });
+    for (i = 0; i < n; i++) seats.push({ seat: n === 1 ? '1' : i === 0 ? 'S' : i === n - 1 ? 'B' : String(n - i), x: x0 + coxLen + 0.85 + i * GAP, side: scull ? 0 : i % 2 === 0 ? 1 : -1, rower: true });
+
+    // 레인 부표: 배와 나란히 양쪽에 한 줄씩
+    [1, -1].forEach(function (s) {
+      var rope = [];
+      for (var x = -L; x <= L * 2; x += 1) {
+        var c = cam([x, s * (sp + out + 1.5), 0]);
+        if (c[2] < 3) continue;
+        rope.push([x, s * (sp + out + 1.5), 0]);
+        items.push({ k: 'buoy', q: [c], o: { r: 0.055 / c[2], fade: Math.max(0.12, Math.min(1, 1.7 - c[2] / far)) } });
+      }
+      add('rope', rope, { loose: 1 });
+    });
+
+    seats.forEach(function (st) {
+      var x = st.x, key = st.seat, o = { seat: key }, oc = { seat: key, close: 1 };
+      // 자리 표식이 서는 기둥과, 고른 자리를 밝히는 바닥의 원
+      var spot = [];
+      for (j = 0; j < 24; j++) spot.push([x + 0.34 * Math.cos(j / 12 * Math.PI), 0.34 * Math.sin(j / 12 * Math.PI), zSeat]);
+      add('spot', spot, oc);
+      st.top = cam([x, 0, zSeat + (tall ? 0.95 : 1.12)]);
+      add('stem', [[x, 0, zSeat + 0.04], [x, 0, zSeat + (tall ? 0.95 : 1.12)]], o);
+      if (!st.rower) {   // 콕스 자리: 앉는 판과 등받이
+        var wc = Math.min(0.17, half(x) - 0.05);
+        add('seat', [[x - 0.16, wc, zSeat - 0.05], [x + 0.22, wc, zSeat - 0.05], [x + 0.22, -wc, zSeat - 0.05], [x - 0.16, -wc, zSeat - 0.05]], oc);
+        add('fit', [[x - 0.16, wc, zSeat - 0.05], [x - 0.3, wc, zSeat + 0.24], [x - 0.3, -wc, zSeat + 0.24], [x - 0.16, -wc, zSeat - 0.05]], o);
+        return;
+      }
+      var ws = Math.min(0.15, half(x) - 0.05);
+      add('fit', [[x - 0.42, 0.085, zSeat - 0.02], [x + 0.42, 0.085, zSeat - 0.02]], o);    // 레일
+      add('fit', [[x - 0.42, -0.085, zSeat - 0.02], [x + 0.42, -0.085, zSeat - 0.02]], o);
+      add('seat', [[x - 0.12, ws, zSeat], [x + 0.14, ws, zSeat], [x + 0.14, -ws, zSeat], [x - 0.12, -ws, zSeat]], oc);   // 구르는 시트
+      add('fit', [[x - 0.56, 0.13, zSeat - 0.1], [x - 0.78, 0.13, zSeat + 0.1], [x - 0.78, -0.13, zSeat + 0.1], [x - 0.56, -0.13, zSeat - 0.1]], oc);   // 발판
+      add('line', rib(x - 0.18));   // 리거가 붙는 자리의 늑골
+      (st.side ? [st.side] : [1, -1]).forEach(function (s) {
+        // 리거: 뱃전의 두 점에서 노걸이로 모이는 받침대와 뒤쪽 버팀대
+        var xp = x - 0.18, zp = zSeat + 0.17, P = [xp, s * sp, zp];
+        add('fit', [[xp - 0.32, s * half(xp - 0.32), sheer(xp - 0.32)], P, [xp + 0.32, s * half(xp + 0.32), sheer(xp + 0.32)]], o);
+        add('fit', [[xp + 0.85, s * half(xp + 0.85), sheer(xp + 0.85)], [xp, s * sp, zp + 0.09]], o);
+        add('fit', [[xp, s * sp, zp - 0.03], [xp, s * sp, zp + 0.11]], o);
+        // 노: 배와 직각으로 내밀고, 날은 눕혀 물 위에 얹어 둔 모습
+        var zo = zp + 0.04, r0 = out - 0.52;
+        function on(d, w, z) { return [xp + (w || 0), s * (sp + d), z != null ? z : zo + (0.02 - zo) * d / r0]; }
+        add('oar', [on(-inb), on(r0)], o);
+        add('grip', [on(-inb), on(-inb + 0.24)], o);
+        add('grip', [on(-0.13), on(0.13)], o);
+        add('blade', [[r0, 0.03], [r0 + 0.1, 0.115], [r0 + 0.5, 0.125], [r0 + 0.53, 0], [r0 + 0.5, -0.125], [r0 + 0.1, -0.115], [r0, -0.03]].map(function (b) { return on(b[0], b[1], 0.02); }), oc);
+        add('band', [[r0 + 0.27, 0.119], [r0 + 0.38, 0.122], [r0 + 0.38, -0.122], [r0 + 0.27, -0.119]].map(function (b) { return on(b[0], b[1], 0.02); }), oc);
+        [0.44, 0.76].forEach(function (rad) {   // 날 둘레의 잔물결
+          var ring = [];
+          for (j = 0; j < 30; j++) ring.push([xp + rad * Math.cos(j / 15 * Math.PI), s * (sp + r0 + 0.3) + rad * Math.sin(j / 15 * Math.PI), 0]);
+          add('ripple', ring, { close: 1 });
+        });
+      });
+    });
+
+    // 그림 크기에 맞춰 놓기
+    // 넓은 화면에서는 왼쪽 위의 제목과 오른쪽 아래의 소개 칸이 그림 위에 얹히므로, 그 둘을 피하는 자리를 찾고 없으면 조금씩 줄입니다
+    keep = keep || [];
+    var pad = tall ? [34, 62, 34, 66] : [72, 64, 88, 62];   // 왼쪽, 위, 오른쪽, 아래. 아래에는 STERN 글자가 들어갑니다
+    var k = Math.min((W - pad[0] - pad[2]) / (box[2] - box[0]), (H - pad[1] - pad[3]) / (box[3] - box[1])), ox, oy;
+    var spots = [[0.5, 0.5], [0.38, 0.5], [0.62, 0.5], [0.5, 0], [0.5, 1], [0.25, 0.5], [0.75, 0.5], [0.38, 1], [0.62, 0], [0.25, 1], [0.75, 0], [0.1, 0.5], [0.9, 0.5], [0.1, 1], [0.9, 0]];
+    function place(f) {   // f: 남는 자리 가운데 어디에 둘지(가로, 세로 0–1)
+      ox = pad[0] + (W - pad[0] - pad[2] - k * (box[2] - box[0])) * f[0] - k * box[0]; oy = pad[1] + (H - pad[1] - pad[3] - k * (box[3] - box[1])) * f[1] - k * box[1];
+      return !fit.some(function (p) {
+        var X = ox + k * p[0], Y = oy + k * p[1];
+        return keep.some(function (r) { return X > r[0] && Y > r[1] && X < r[2] && Y < r[3]; });
+      });
+    }
+    for (i = 0; i < 18 && !spots.some(place); i++) { k *= 0.97; if (i === 17) place(spots[0]); }
+    function at(p) { return [Math.round((ox + k * p[0]) * 10) / 10, Math.round((oy + k * p[1]) * 10) / 10]; }
+    function pct(p) { var a = at(p); return { x: Math.round(a[0] / W * 1e4) / 100, y: Math.round(a[1] / H * 1e4) / 100 }; }
+    var base = {}, crew = {}, order = [];
+    items.forEach(function (it) {
+      var el, a;
+      if (it.k === 'buoy' || it.k === 'ball') {
+        a = at(it.q[0]);
+        el = '<circle class="shell__' + it.k + '" cx="' + a[0] + '" cy="' + a[1] + '" r="' + Math.round(k * it.o.r * 100) / 100 + '"' + (it.o.fade ? ' opacity="' + Math.round(it.o.fade * 50) / 100 + '"' : '') + '/>';
+      } else {
+        el = '<path class="shell__' + it.k + '" d="M' + it.q.map(function (p) { a = at(p); return a[0] + ' ' + a[1]; }).join('L') + (it.o.close ? 'Z' : '') + '"/>';
+      }
+      if (it.o.seat) {
+        if (!(it.o.seat in crew)) { crew[it.o.seat] = ''; order.push(it.o.seat); }
+        crew[it.o.seat] += el;
+      } else base[it.k] = (base[it.k] || '') + el;
+    });
+    var a0 = at(cam([0, 0, 0])), a1 = at(cam([L, 0, 0])), ink = ' fill="none" stroke="url(#shell-fade)" stroke-linecap="round" stroke-linejoin="round"';
+    return {
+      w: W, h: H,
+      svg: '<defs><linearGradient id="shell-fade" gradientUnits="userSpaceOnUse" x1="' + a0[0] + '" y1="' + a0[1] + '" x2="' + a1[0] + '" y2="' + a1[1] + '">' +
+        '<stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity=".55"/></linearGradient>' +
+        '<filter id="shell-blur" x="-10%" y="-80%" width="120%" height="260%"><feGaussianBlur stdDeviation="' + (tall ? 5 : 8) + '"/></filter></defs>' +
+        '<g class="shell__lane" fill="none">' + (base.rope || '') + (base.buoy || '') + '</g><g filter="url(#shell-blur)">' + (base.shade || '') + '</g>' +
+        '<g class="shell__hull"' + ink + '>' + (base.ripple || '') + (base.glass || '') + (base.water || '') + (base.line || '') + (base.chine || '') + (base.edge || '') + (base.ball || '') + '</g>' +
+        order.map(function (s, i) { return '<g class="shell__crew" data-seat="' + s + '" style="--i:' + i + '"' + ink + '>' + crew[s] + '</g>'; }).join(''),
+      seats: seats.map(function (st) { var p = pct(st.top); return { seat: st.seat, x: p.x, y: p.y }; }),
+      stern: pct(cam([-0.2, 0, 0])), bow: pct(cam([L + 0.2, 0, 0]))
+    };
+  }
+
+  // 명단에 쓰는 둥근 얼굴 그림: 멤버 카드의 그림에서 머리 둘레만 잘라 씁니다
+  function portrait(m, key) {
+    if (!m) return '<span class="sheet__face sheet__face--none" aria-hidden="true">?</span>';
+    return '<span class="sheet__face" aria-hidden="true">' + avatar(m, '-sheet-' + key).replace('viewBox="0 0 240 300"', 'viewBox="36 44 168 168"') + '</span>';
+  }
+
+  // 크루 시트: 대회에 나간 배를 그려 보이고, 자리마다 누가 탔는지 알려 줍니다.
   function openSheet(id) {
     var r = regattas[id], dialog = $('#sheet');
     if (!hasCrew(r) || !dialog) return;
-    var sample = D.sample && D.sample.crews;
+    var sample = D.sample && D.sample.crews, narrow = window.matchMedia('(max-width: 44rem)');
     dialog.innerHTML = '<button class="sheet__close" type="button" aria-label="크루 시트 닫기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>' +
-      '<div class="drc-boat"><div class="drc-boat__head"><div>' +
+      '<div class="sheet__stage"><header class="sheet__head">' +
       '<p class="drc-eyebrow text-label"><span class="drc-speed" aria-hidden="true"></span>Crew sheet · ' + esc(r.date) + (r.en ? ' · ' + esc(r.en) : '') + '</p>' +
-      '<h2 class="drc-heading heading-lg">' + esc(r.name) + '</h2></div><div class="drc-tabs" role="tablist" aria-label="출전한 배"></div></div>' +
-      '<div class="drc-boat__scroll"><div class="drc-boat__water"><svg viewBox="0 0 800 240" aria-hidden="true"></svg>' +
-      '<div class="drc-boat__seats" role="group" aria-label="자리"></div><div class="drc-boat__tip" role="status" hidden></div></div></div>' +
-      '<div class="drc-boat__foot"><div class="drc-results"></div><p class="drc-boat__note text-body-sm">' +
-      (sample ? '예시 명단입니다. 실제 크루 명단이 모이면 바꿉니다.' : '자리에 커서를 올리면 그 자리에 탔던 사람이 보입니다.') + '</p></div>' +
-      '<ol class="sheet__roster" aria-label="크루 명단"></ol>' +
+      '<h2 class="sheet__title">' + esc(r.name) + '</h2><p class="sheet__result"></p></header>' +
+      '<div class="sheet__view"><svg class="shell" aria-hidden="true"></svg><div class="sheet__pins" aria-hidden="true"></div>' +
+      '<span class="sheet__end sheet__end--stern text-label" aria-hidden="true">Stern</span><span class="sheet__end sheet__end--bow text-label" aria-hidden="true">Bow</span></div>' +
+      '<div class="sheet__who"></div></div>' +
+      '<div class="sheet__bar"><div class="drc-tabs" role="tablist" aria-label="출전한 배"></div><p class="sheet__class text-label"></p></div>' +
+      '<ol class="sheet__lineup" aria-label="크루 명단"></ol>' +
       '<p class="sheet__meta text-body-sm"><span>' + esc([r.venue, r.date].filter(Boolean).join(' · ')) + '</span>' +
-      (r.source ? '<a href="' + esc(r.source.url) + '" target="_blank" rel="noopener">출처 · ' + esc(r.source.label) + '</a>' : '') + '</p></div>';
+      (sample ? '<span>예시 명단입니다. 실제 크루 명단이 모이면 바꿉니다.</span>' : '') +
+      (r.source ? '<a href="' + esc(r.source.url) + '" target="_blank" rel="noopener">출처 · ' + esc(r.source.label) + '</a>' : '') + '</p>';
 
-    var boats = r.boats.map(function (b) {
-      var crew = {};
-      Object.keys(b.crew).forEach(function (seat) {
-        var m = members[b.crew[seat]];
-        crew[seat] = m ? { name: m.name, cohort: cohortOf(m), now: m.visibility === 'name' ? '' : m.now } : null;
-      });
-      return { event: b.event, 'class': b['class'], result: b.result, crew: crew };
-    });
-    var roster = $('.sheet__roster', dialog), ORDER = ['C', 'S', '7', '6', '5', '4', '3', '2', '1', 'B'];
-    function list(i) {
-      var b = r.boats[i];
-      roster.innerHTML = ORDER.filter(function (s) { return s in b.crew; }).map(function (s) {
-        var m = members[b.crew[s]];
-        return '<li><span class="drc-seat drc-seat--badge data-md" aria-label="' + seatName(s) + '">' + s + '</span>' + (m
-          ? '<a class="text-body-sm" href="crew.html#' + esc(m.id) + '">' + esc(m.name) + '<small>' + esc(cohortOf(m)) + '</small></a>'
-          : '<span class="text-body-sm is-unknown">기록을 찾고 있습니다</span>') + '</li>';
-      }).join('');
+    var svg = $('.shell', dialog), view = $('.sheet__view', dialog), pins = $('.sheet__pins', dialog), who = $('.sheet__who', dialog);
+    var lineup = $('.sheet__lineup', dialog), tabsEl = $('.drc-tabs', dialog), ORDER = ['C', 'S', '7', '6', '5', '4', '3', '2', '1', 'B'];
+    var tabs = [], shown = 0, boat, current;
+
+    // 한 자리를 고르면 그림의 자리와 노, 표식, 명단의 칸이 함께 밝아지고, 그 사람이 옆에 소개됩니다
+    function pick(seat) {
+      current = seat;
+      $$('[data-seat]', dialog).forEach(function (el) { el.classList.toggle('is-on', el.getAttribute('data-seat') === seat); });
+      $$('.sheet__seat', lineup).forEach(function (b) { if (b.dataset.seat === seat) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); });
+      var mm = members[boat.crew[seat]];
+      who.innerHTML = portrait(mm, 'who') + '<div class="sheet__who-text"><p class="sheet__who-seat text-label">' + esc(SEAT_EN[seat] || 'Seat ' + seat) + ' · ' + esc(seatName(seat)) + '</p>' + (mm
+        ? '<p class="sheet__who-name heading-md">' + esc(mm.name) + '</p>' +
+          '<p class="sheet__who-now text-body-sm">' + esc([cohortOf(mm), mm.visibility === 'name' ? '' : mm.now].filter(Boolean).join(' · ')) + '</p>' +
+          (mm.sheetOnly ? '' : '<a class="sheet__who-link text-button" href="crew.html#' + esc(mm.id) + '">멤버 카드 보기<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>')
+        : '<p class="sheet__who-name heading-md is-unknown">기록을 찾고 있습니다</p>') + '</div>';
     }
-    DRC.BoatSeatMap($('.drc-boat', dialog), boats);
-    list(0);
-    $('.drc-tabs', dialog).addEventListener('click', function () {
-      var tabs = $$('.drc-tabs button', dialog);
-      list(Math.max(0, tabs.findIndex(function (t) { return t.getAttribute('aria-selected') === 'true'; })));
+
+    function draw(index) {
+      shown = index;
+      boat = r.boats[index];
+      var res = boat.result, tall = narrow.matches, size = SHELL_BOX[tall ? 'tall' : 'wide'], keep = [];
+      $('.sheet__result', dialog).innerHTML = (res ? medal(res.medal, res.rank) : '') +
+        '<span class="text-body-sm"><span class="drc-result__event">' + esc(boat.event) + '</span>' + (res ? ' · ' + esc(res.label) : '') + '</span>';
+      $('.sheet__class', dialog).textContent = (CLASS_EN[boat['class']] || 'Boat') + ' · ' + boat['class'];
+      view.style.aspectRatio = size[0] + ' / ' + size[1];
+      if (getComputedStyle(who).position === 'absolute') {   // 그림 위에 얹힌 제목과 소개 칸의 자리를 재서, 배가 그 밑으로 들어가지 않게 합니다
+        var vr = view.getBoundingClientRect(), wr = who.getBoundingClientRect(), u = size[0] / vr.width, gap = 14;
+        $$('.sheet__head > *', dialog).forEach(function (el) {
+          var b = el.getBoundingClientRect();
+          keep.push([0, 0, (b.right - vr.left + gap) * u, (b.bottom - vr.top + gap) * u]);
+        });
+        keep.push([(wr.left - vr.left - gap) * u, (wr.bottom - Math.max(wr.height, 116) - vr.top - gap) * u, size[0], size[1]]);
+      }
+      var art = shell3d(boat['class'], tall, keep);
+      svg.setAttribute('viewBox', '0 0 ' + art.w + ' ' + art.h);
+      svg.innerHTML = art.svg;
+      pins.innerHTML = art.seats.map(function (s, i) {
+        return '<button type="button" tabindex="-1" class="drc-seat data-md sheet__pin' + (members[boat.crew[s.seat]] ? '' : ' drc-seat--empty') +
+          '" data-seat="' + s.seat + '" style="left:' + s.x + '%;top:' + s.y + '%;--i:' + i + '">' + s.seat + '</button>';
+      }).join('');
+      [['stern', art.stern], ['bow', art.bow]].forEach(function (e) {
+        var el = $('.sheet__end--' + e[0], dialog);
+        el.style.left = e[1].x + '%'; el.style.top = e[1].y + '%';
+      });
+      var row = ORDER.filter(function (s) { return s in boat.crew; });
+      lineup.style.setProperty('--n', row.length);
+      lineup.classList.toggle('sheet__lineup--many', row.length > 5);
+      lineup.innerHTML = row.map(function (s, i) {
+        var mm = members[boat.crew[s]];
+        var label = ' data-seat="' + s + '" aria-label="' + esc(seatName(s) + ' — ' + (mm ? [mm.name, cohortOf(mm)].join(', ') : '기록을 찾고 있습니다')) + '">';
+        var inner = portrait(mm, 'row-' + s) + '<span class="drc-seat drc-seat--badge data-md" aria-hidden="true">' + s + '</span>' + (mm
+          ? '<span class="sheet__seat-name text-body-sm">' + esc(mm.name) + '</span><span class="sheet__seat-meta">' + esc(cohortOf(mm)) + '</span>'
+          : '<span class="sheet__seat-name text-body-sm is-unknown">기록을 찾고<br>있습니다</span>');
+        // 아는 사람의 칸은 그 사람의 멤버 카드로 가는 링크입니다. 올리거나 초점을 주면 배에서 그 자리가 밝아집니다.
+        return '<li style="--i:' + i + '">' + (mm ? '<a class="sheet__seat" href="crew.html#' + esc(mm.id) + '"' + label + inner + '</a>'
+          : '<button type="button" class="sheet__seat"' + label + inner + '</button>') + '</li>';
+      }).join('');
+      tabs.forEach(function (t, i) { t.setAttribute('aria-selected', i === index ? 'true' : 'false'); });
+      pick('S' in boat.crew ? 'S' : art.seats[0].seat);
+    }
+
+    tabsEl.hidden = r.boats.length < 2;
+    r.boats.forEach(function (b, i) {
+      var t = document.createElement('button');
+      t.type = 'button'; t.className = 'text-button'; t.setAttribute('role', 'tab'); t.textContent = b.event;
+      t.addEventListener('click', function () { draw(i); });
+      tabsEl.appendChild(t); tabs.push(t);
     });
+    function over(e) {
+      var el = e.target.closest('[data-seat]');
+      if (el && el.getAttribute('data-seat') !== current) pick(el.getAttribute('data-seat'));
+    }
+    ['mouseover', 'click'].forEach(function (type) { view.addEventListener(type, over); lineup.addEventListener(type, over); });
+    lineup.addEventListener('focusin', over);
+    lineup.addEventListener('keydown', function (e) {
+      if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+      var list = $$('.sheet__seat', lineup), next = list[list.indexOf(document.activeElement) + (e.key === 'ArrowRight' ? 1 : -1)];
+      if (next && list.indexOf(document.activeElement) >= 0) { next.focus(); e.preventDefault(); }
+    });
+    // 화면 폭이 좁아지거나 넓어지면 구도를 바꿔 다시 그립니다
+    if (dialog._narrow) dialog._narrow[0].removeEventListener('change', dialog._narrow[1]);
+    dialog._narrow = [narrow, function () { if (dialog.open) draw(shown); }];
+    if (narrow.addEventListener) narrow.addEventListener('change', dialog._narrow[1]);
     $('.sheet__close', dialog).addEventListener('click', function () { dialog.close(); });
-    if (!dialog.open) dialog.showModal();
+    if (!dialog.open) dialog.showModal();   // 먼저 열어야 글의 자리를 잴 수 있습니다
+    draw(0);
     dialog.scrollTop = 0;
   }
   function initSheet() {
