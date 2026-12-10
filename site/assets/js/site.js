@@ -203,7 +203,10 @@
     });
     function at(p) { return n2(p.x) + ' ' + n2(p.y); }
 
-    return function (t) {
+    // 물을 그리는 쪽(courseWash)이 블레이드가 지나는 자리를 알 수 있게, 그림의 치수를 함께 내줍니다
+    draw.geo = { n: n, cy: cy, x1: X1, step: STEP, pin: pinY, out: OUT, blade: BL, half: half, stern: L, bow: RT, width: RT + 16 };
+    return draw;
+    function draw(t) {
       var s = t == null ? R.EASY : R.stroke(t), q = R.sidePose(s, 1, 0, 0);
       var sin = Math.sin(s.a * RAD), cos = Math.cos(s.a * RAD), turn = 0.55 * s.a * RAD;
       crew.forEach(function (r) {
@@ -243,7 +246,7 @@
           disc({ x: head.x - 2.2, y: head.y }, 1.6));
         r.hair.setAttribute('d', disc(head, 2.9) + (r.pony ? cap({ x: head.x + 2.3, y: head.y }, { x: head.x + 6.6, y: head.y + d * 0.8 }, 1.3, 0.6) : ''));
       });
-    };
+    }
   }
 
   // 위에서 본 배들을 시간에 맞춰 젓게 합니다. 화면에 보일 때만 움직이고, 움직임을 줄인 환경에서는 한 장면으로 둡니다.
@@ -964,6 +967,333 @@
     if (location.hash) setTimeout(target, 60);
   }
 
+  /* ================================================================== DRC history: 물결과 물살 */
+  // 위에서 본 물을 캔버스에 그립니다. 블레이드가 물에 닿은 자리에서 작은 물결이 일고, 물을 밀고 지나간 길에는 거품 띠가,
+  // 물에서 나온 자리에는 소용돌이와 파문이 남아 뒤로 흘러가며 퍼지고 스러집니다. 선미 뒤로는 잔물결이 깃털처럼 벌어지는 물살이 남습니다.
+  // 좌표는 배 그림(crewAbove)과 같고, 그리는 것은 모두 스크롤 위치의 함수라서 되감으면 물도 그대로 되돌아갑니다.
+  // o: { stage, boat, geo(crewAbove의 치수), course, gap, travel, strokePx, total() }
+  function courseWash(o) {
+    var g = o.geo, RAD = Row.RAD, TAU = Math.PI * 2, smooth = Row.smooth, lerp = Row.lerp, DRIVE = Row.DRIVE;
+    var canvas = document.createElement('canvas'), ctx = canvas.getContext('2d');
+    canvas.className = 'course-wash';
+    canvas.setAttribute('aria-hidden', 'true');
+    o.boat.parentNode.insertBefore(canvas, o.boat);
+    var u = 0, dpr = 1, ox = 0, oy = 0;
+    var LIFE = 230;                     // 파문이 다 스러지기까지 뒤로 흘러가는 거리(그림의 칸)
+    var FOAM = 0.85;                    // 거품 띠가 남아 있는 동안(스트로크)
+    var K = g.out - g.blade * 0.55;     // 노걸이에서 블레이드 가운데까지
+    var NS = 12, path = [], j;
+    // 드라이브 동안 블레이드 가운데가 지나는 자리(노걸이 기준). p가 0이면 캐치, 1이면 피니시.
+    function blade(p) {
+      var a = lerp(Row.CATCH, -Row.FINISH, smooth(p)) * RAD;
+      return { x: K * Math.sin(a), y: g.pin + K * Math.cos(a), p: p };
+    }
+    for (j = 0; j < NS; j++) path.push(blade(j / (NS - 1)));
+
+    function rnd(a, b) { var x = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return x - Math.floor(x); }
+    function rgba(rgb, al) { return 'rgba(' + rgb + ',' + (al < 0 ? 0 : al > 1 ? 1 : al).toFixed(3) + ')'; }
+    var FOAMY = '244,251,255', LIGHT = '226,245,255', PALE = '176,220,246', DEEP = '2,18,42';
+
+    function size() {
+      var s = o.stage.getBoundingClientRect(), b = o.boat.getBoundingClientRect();
+      if (!b.width) return;
+      u = b.width / g.width;
+      var pad = 12 * u, w = Math.min(s.width, b.right - s.left + 24 * u), h = b.height + pad * 2;   // 물길 위아래로 조금 넘겨 그립니다
+      dpr = Math.min(2, window.devicePixelRatio || 1);
+      canvas.style.cssText = 'left:0;top:' + (b.top - s.top - pad).toFixed(1) + 'px;width:' + w.toFixed(1) + 'px;height:' + h.toFixed(1) + 'px';
+      canvas.width = Math.round(w * dpr);
+      canvas.height = Math.round(h * dpr);
+      ox = b.left - s.left;
+      oy = pad;
+    }
+
+    // 고르지 않은 둥근 물결 하나. seed마다 모양이 다르고, 흘러가면서(turn) 천천히 일그러집니다.
+    function ring(x, y, r, seed, turn) {
+      var a1 = rnd(seed, 1) * TAU + turn, a2 = rnd(seed, 2) * TAU - turn * 0.7, a3 = rnd(seed, 3) * TAU + turn * 1.3, q, th, rr;
+      ctx.beginPath();
+      for (q = 0; q < 36; q++) {
+        th = q / 36 * TAU;
+        rr = r * (1 + 0.034 * Math.sin(2 * th + a1) + 0.022 * Math.sin(3 * th + a2) + 0.012 * Math.sin(5 * th + a3));
+        if (q) ctx.lineTo(x + Math.cos(th) * rr * 1.06, y + Math.sin(th) * rr * 0.94);
+        else ctx.moveTo(x + Math.cos(th) * rr * 1.06, y + Math.sin(th) * rr * 0.94);
+      }
+      ctx.closePath();
+    }
+    // 둘레를 따라 밝기가 달라지는 선. 빛은 왼쪽 위에서 옵니다: 물결의 그쪽 마루가 밝고(away면 반대쪽), 돌아가며 끊기듯 스러집니다.
+    var SUN = -2.3;
+    function arcInk(x, y, seed, al, rgb, away) {
+      if (!ctx.createConicGradient) return rgba(rgb, al * 0.5);
+      var gr = ctx.createConicGradient(SUN + (away ? Math.PI : 0) + (rnd(seed, 4) - 0.5) * 1.1, x, y), q, lit;
+      for (q = 0; q <= 12; q++) {
+        lit = Math.pow(0.5 + 0.5 * Math.cos(q / 12 * TAU), 1.7);
+        gr.addColorStop(q / 12, rgba(rgb, al * (0.05 + 0.95 * lit) * (q % 12 ? 0.7 + 0.5 * rnd(seed, 10 + q) : 1)));
+      }
+      return gr;
+    }
+    function quietAt(off) { return !!o.course[Math.min(o.course.length - 1, Math.floor((off + 1) / o.gap))].quiet; }
+
+    // 한 자루의 노가 스트로크 한 번에 남기는 것. age: 그 스트로크의 캐치 뒤로 지난 스트로크 수, run: 한 스트로크에 물이 흘러가는 거리.
+    function puddle(k, i, age, run, xmin) {
+      var d = i % 2 ? 1 : -1, X = g.x1 + i * g.step, seed = k * 8 + i + 1, q, f, al, gr, pt, x, y;
+
+      // 1) 물에 닿는 순간: 캐치 자리에서 작은 물결이 빠르게 퍼집니다
+      if (age < 0.36) {
+        f = Math.sqrt(age / 0.36);
+        al = smooth(age / 0.03) * Math.pow(1 - age / 0.36, 1.6);
+        x = X + path[0].x - age * run + 1.5;
+        y = g.cy + d * (path[0].y - 1);
+        ring(x, y, 1.5 + 8.5 * f, seed + 0.5, 0);
+        ctx.lineWidth = 1.1;
+        ctx.strokeStyle = arcInk(x, y, seed + 0.6, al * 0.3, DEEP, true);
+        ctx.stroke();
+        ctx.lineWidth = 0.7;
+        ctx.strokeStyle = arcInk(x, y, seed + 0.5, al * 0.9, FOAMY);
+        ctx.stroke();
+        ctx.lineWidth = 0.5;
+        ctx.strokeStyle = arcInk(x, y, seed + 0.7, al * 0.55, LIGHT);
+        ring(x, y, 0.8 + 4.4 * f, seed + 0.7, 0);
+        ctx.stroke();
+      }
+
+      // 2) 물을 미는 동안: 블레이드가 지나간 길에 거품 띠가 남고, 뒤로 흘러가며 퍼지고 스러집니다
+      if (age < DRIVE + FOAM) {
+        var upto = Math.min(1, age / DRIVE), pts = [], stops = [], sp, since;
+        for (q = 0; q < NS; q++) {
+          pt = path[q].p >= upto ? blade(upto) : path[q];       // 마지막 점은 지금 블레이드가 있는 자리
+          since = age - pt.p * DRIVE;                           // 이 자리를 지난 뒤로 흐른 시간
+          f = 1 - since / FOAM;
+          pts.push({ x: X + pt.x - since * run, y: g.cy + d * pt.y });
+          stops.push(f > 0 ? Math.pow(f, 1.7) * (0.3 + 0.7 * Math.sin(Math.PI * pt.p)) : 0);
+          if (pt.p >= upto) break;
+        }
+        var a0 = pts[0], a1 = pts[pts.length - 1], len = Math.sqrt((a1.x - a0.x) * (a1.x - a0.x) + (a1.y - a0.y) * (a1.y - a0.y));
+        if (pts.length > 1 && len > 0.5) {
+          ctx.beginPath();
+          ctx.moveTo(a0.x, a0.y);
+          for (q = 1; q < pts.length; q++) ctx.lineTo(pts[q].x, pts[q].y);
+          var spread = 1 + 0.7 * Math.min(1, Math.max(0, age - DRIVE) / FOAM);
+          [[4.6 * spread, 0.16, PALE], [1.5 * spread, 0.6, FOAMY]].forEach(function (pass) {
+            gr = ctx.createLinearGradient(a0.x, a0.y, a1.x, a1.y);
+            for (sp = 0; sp < stops.length; sp++) gr.addColorStop(sp / (stops.length - 1), rgba(pass[2], stops[sp] * pass[1]));
+            ctx.lineWidth = pass[0];
+            ctx.strokeStyle = gr;
+            ctx.stroke();
+          });
+        }
+      }
+
+      // 3) 물에서 나온 자리: 소용돌이가 풀리며 파문이 퍼져 나갑니다
+      var out = age - DRIVE;
+      if (out <= 0) return;
+      var D = out * run;
+      if (D >= LIFE) return;
+      var end = path[NS - 1], R = 3 + 11.5 * (1 - Math.exp(-D / 62)) + 0.032 * D;
+      var cx = X + end.x - D + (rnd(seed, 6) - 0.5) * 7, cy = g.cy + d * (end.y + (rnd(seed, 7) - 0.5) * 4);
+      if (cx + R * 1.6 < xmin) return;
+      var fade = smooth(D / 5) * Math.pow(1 - D / LIFE, 1.5), turn = D * 0.012;
+      // 흐트러진 물: 고리 안쪽이 밝게 뜨고, 갓 생긴 소용돌이의 한가운데는 물이 패여 어둡습니다
+      gr = ctx.createRadialGradient(cx, cy, 0, cx, cy, R * 1.2);
+      var young = Math.exp(-D / 40);
+      gr.addColorStop(0, rgba(DEEP, 0.3 * young * fade));
+      gr.addColorStop(0.16, rgba('206,238,255', (0.05 + 0.1 * young) * fade));
+      gr.addColorStop(0.46, rgba('206,238,255', (0.13 + 0.17 * young) * fade));
+      gr.addColorStop(0.78, rgba(PALE, (0.06 + 0.05 * young) * fade));
+      gr.addColorStop(1, rgba(PALE, 0));
+      ctx.fillStyle = gr;
+      ctx.beginPath();
+      ctx.arc(cx, cy, R * 1.2, 0, TAU);
+      ctx.fill();
+      // 파문: 빛을 받는 쪽 마루는 밝고 반대쪽은 그늘집니다. 안쪽 잔물결은 곧 잦아들고, 바깥으로 옅은 고리가 번져 나갑니다.
+      ring(cx, cy, R, seed, turn);
+      ctx.lineWidth = 1.5;
+      ctx.strokeStyle = arcInk(cx, cy, seed + 0.2, 0.42 * fade, DEEP, true);
+      ctx.stroke();
+      ctx.lineWidth = 1 - 0.35 * D / LIFE;
+      ctx.strokeStyle = arcInk(cx, cy, seed, 0.85 * fade, FOAMY);
+      ctx.stroke();
+      var inner = fade * (1 - smooth((D - 45) / 75));
+      if (inner > 0.01) {
+        ring(cx, cy, R * 0.56, seed + 0.4, -turn);
+        ctx.lineWidth = 1.1;
+        ctx.strokeStyle = arcInk(cx, cy, seed + 0.3, 0.3 * inner, DEEP, true);
+        ctx.stroke();
+        ctx.lineWidth = 0.65;
+        ctx.strokeStyle = arcInk(cx, cy, seed + 0.4, 0.6 * inner, LIGHT);
+        ctx.stroke();
+      }
+      if (D > 30) {
+        ctx.lineWidth = 0.55;
+        ctx.strokeStyle = arcInk(cx, cy, seed + 0.6, 0.36 * fade * smooth((D - 30) / 40), LIGHT);
+        ring(cx, cy, R * 1.48, seed + 0.6, turn * 0.6);
+        ctx.stroke();
+      }
+      // 소용돌이: 막 나온 자리에서 감겨 있다가 풀립니다
+      if (out < 0.95) {
+        f = 1 - out / 0.95;
+        var arm, part, s, th, rr;
+        for (arm = 0; arm < 2; arm++) {
+          for (part = 0; part < 3; part++) {          // 안쪽이 굵고 밝고, 바깥으로 풀리며 가늘어집니다
+            ctx.lineWidth = 1.1 - 0.3 * part;
+            ctx.strokeStyle = rgba(FOAMY, (0.78 - 0.22 * part) * f * f * smooth(D / 3));
+            ctx.beginPath();
+            for (q = part * 7; q <= part * 7 + 7; q++) {
+              s = q / 21;
+              th = rnd(seed, 8) * TAU + arm * Math.PI - d * (s * (1.05 + 0.3 * arm) * TAU + out * 4.5);
+              rr = R * (0.52 - 0.12 * arm) * (0.3 + 0.7 * s);
+              if (q > part * 7) ctx.lineTo(cx + Math.cos(th) * rr, cy + Math.sin(th) * rr); else ctx.moveTo(cx + Math.cos(th) * rr, cy + Math.sin(th) * rr);
+            }
+            ctx.stroke();
+          }
+        }
+      }
+      // 거품 알갱이
+      if (out < 1.1) {
+        f = 1 - out / 1.1;
+        ctx.fillStyle = rgba('248,253,255', 0.8 * f * f);
+        ctx.beginPath();
+        for (q = 0; q < 6; q++) {
+          var an = rnd(seed, 20 + q) * TAU, rad = R * (0.25 + 0.8 * rnd(seed, 30 + q)), fr = 0.3 + 0.5 * rnd(seed, 40 + q);
+          x = cx + Math.cos(an) * rad;
+          y = cy + Math.sin(an) * rad;
+          ctx.moveTo(x + fr, y);
+          ctx.arc(x, y, fr, 0, TAU);
+        }
+        ctx.fill();
+      }
+    }
+
+    // 선미 뒤의 물살과 선수의 물결. W: 세기(0–1), flow: 지금까지 물이 흘러간 거리.
+    function drawWake(W, flow) {
+      var xs = g.stern + 1.5, cy = g.cy, Lw = 110 + 170 * W, q, s, al, gr;
+      function hw(s) { return 1 + 2.4 * (1 - Math.exp(-s / 22)) + 0.07 * s; }                    // 물살의 반폭
+      function env(s) { return smooth(s / 12) * Math.pow(Math.max(0, 1 - s / Lw), 1.25); }       // 선미에서 일어나 뒤로 갈수록 스러집니다
+      // 잔잔해진 띠: 배가 지나간 자리의 물이 밝게 남고, 가장자리는 물을 따라 굽이칩니다
+      [1, 0.6, 0.28].forEach(function (k) {
+        gr = ctx.createLinearGradient(xs, 0, xs - Lw, 0);
+        gr.addColorStop(0, rgba('190,228,252', 0));
+        gr.addColorStop(0.07, rgba('190,228,252', 0.12 * W));
+        gr.addColorStop(1, rgba('190,228,252', 0));
+        ctx.fillStyle = gr;
+        ctx.beginPath();
+        ctx.moveTo(xs, cy);
+        for (s = 0; s <= Lw; s += 8) ctx.lineTo(xs - s, cy - hw(s) * k * (1 + 0.14 * Math.sin((s - flow) * 0.085 + k * 5)));
+        for (s = Lw; s >= 0; s -= 8) ctx.lineTo(xs - s, cy + hw(s) * k * (1 + 0.14 * Math.sin((s - flow) * 0.07 + k * 9 + 2)));
+        ctx.closePath();
+        ctx.fill();
+      });
+      // 선미 바로 뒤에서 끓어오르는 물
+      gr = ctx.createRadialGradient(xs - 3, cy, 0, xs - 3, cy, 9);
+      gr.addColorStop(0, rgba(FOAMY, 0.26 * W));
+      gr.addColorStop(1, rgba(FOAMY, 0));
+      ctx.fillStyle = gr;
+      ctx.beginPath();
+      ctx.arc(xs - 3, cy, 9, 0, TAU);
+      ctx.fill();
+      // 선미가 가른 자리: 가운데에 거품 줄이 짧게 남습니다
+      [[0, 46, 0.5, 0.8], [-1.1, 30, 0.3, 0.5], [1.2, 34, 0.3, 0.5]].forEach(function (c) {
+        gr = ctx.createLinearGradient(xs, 0, xs - c[1] * (0.6 + 0.4 * W), 0);
+        gr.addColorStop(0, rgba(FOAMY, 0));
+        gr.addColorStop(0.12, rgba(FOAMY, c[2] * W));
+        gr.addColorStop(1, rgba(FOAMY, 0));
+        ctx.strokeStyle = gr;
+        ctx.lineWidth = c[3];
+        ctx.beginPath();
+        ctx.moveTo(xs, cy + c[0] * 0.3);
+        ctx.quadraticCurveTo(xs - c[1] * 0.5, cy + c[0] * 1.6 + Math.sin(flow * 0.11 + c[0]) * 0.5, xs - c[1], cy + c[0] * 2.4);
+        ctx.stroke();
+      });
+      // 물결의 결: 물에 남은 가는 줄들이 뒤로 흘러갑니다
+      for (q = 0; q < 34; q++) {
+        s = ((q * 53.7 + rnd(q, 1) * 40 + flow) % 300 + 300) % 300;
+        if (s >= Lw) continue;
+        al = env(s) * W * (0.22 + 0.5 * rnd(q, 2));
+        var y = cy + (rnd(q, 3) - 0.5) * 2 * hw(s) * 0.9, len = 5 + 11 * rnd(q, 4);
+        ctx.strokeStyle = rgba(LIGHT, al);
+        ctx.lineWidth = 0.4 + 0.45 * rnd(q, 5);
+        ctx.beginPath();
+        ctx.moveTo(xs - s, y);
+        ctx.quadraticCurveTo(xs - s - len * 0.5, y + (rnd(q, 6) - 0.5) * 1.6, xs - s - len, y + (rnd(q, 7) - 0.5) * 1.2);
+        ctx.stroke();
+      }
+      // 가로지르는 잔물결: 선미에서 생겨 뒤로 밀려나며 넓어집니다
+      var SP2 = 13, base2 = Math.floor(flow * 0.75 / SP2), ph2 = flow * 0.75 - base2 * SP2;
+      for (q = 0, s = ph2; s < Lw * 0.85; s += SP2, q++) {
+        var h = hw(s) * (0.62 + 0.3 * rnd(base2 - q, 3));
+        ctx.strokeStyle = rgba(LIGHT, env(s) * W * 0.32);
+        ctx.lineWidth = 0.5;
+        ctx.beginPath();
+        ctx.moveTo(xs - s, cy - h);
+        ctx.quadraticCurveTo(xs - s - h * 0.9 - 1, cy + (rnd(base2 - q, 4) - 0.5) * h * 0.5, xs - s, cy + h);
+        ctx.stroke();
+      }
+      // 깃털처럼 벌어지는 물결: 양쪽이 조금씩 어긋나고, 하나하나 길이와 밝기가 다릅니다
+      var SP = 17;
+      [-1, 1].forEach(function (e) {
+        var fl = flow * 0.75 + (e > 0 ? SP * 0.45 : 0), base = Math.floor(fl / SP), n = 0, id, x0, y0, x1, y1, lng;
+        for (s = fl - base * SP; s < Lw; s += SP, n++) {
+          id = base - n;                                         // 물결마다 고유한 번호: 밀려나는 동안 모양이 바뀌지 않습니다
+          al = env(s) * W * (0.46 + 0.42 * rnd(id, e));
+          if (al < 0.01) continue;
+          lng = 0.8 + 0.5 * rnd(id, e + 2);
+          x0 = xs - s * 0.8;
+          y0 = cy + e * (0.6 + 0.05 * s);
+          x1 = xs - s * (0.8 + 0.32 * lng) - 5 * lng;
+          y1 = cy + e * (0.6 + 0.05 * s + (1.6 + 0.15 * s) * lng);
+          gr = ctx.createLinearGradient(x0, y0, x1, y1);
+          gr.addColorStop(0, rgba(LIGHT, 0));
+          gr.addColorStop(0.68, rgba(LIGHT, al));
+          gr.addColorStop(1, rgba(LIGHT, al * 0.15));
+          ctx.strokeStyle = gr;
+          ctx.lineWidth = 0.55 + 0.004 * s;
+          ctx.beginPath();
+          ctx.moveTo(x0, y0);
+          ctx.quadraticCurveTo((x0 + x1) / 2 + 2, (y0 + y1) / 2 + e * (1 + 0.035 * s), x1, y1);
+          ctx.stroke();
+        }
+      });
+      // 선수가 물을 가르며 양옆으로 내보내는 물결
+      var xb = g.bow + 0.6;
+      [-1, 1].forEach(function (e) {
+        [0, 1].forEach(function (m) {
+          var len = m ? 60 : 96, far = g.half + (m ? 4.5 : 9.5);
+          gr = ctx.createLinearGradient(xb, 0, xb - len, 0);
+          gr.addColorStop(0, rgba(LIGHT, 0));
+          gr.addColorStop(0.16, rgba(LIGHT, (m ? 0.34 : 0.5) * W));
+          gr.addColorStop(1, rgba(LIGHT, 0));
+          ctx.strokeStyle = gr;
+          ctx.lineWidth = m ? 0.5 : 0.75;
+          ctx.setLineDash(m ? [9, 7] : []);
+          ctx.lineDashOffset = -flow * 0.8;
+          ctx.beginPath();
+          ctx.moveTo(xb - 3, cy + e * 0.8);
+          ctx.quadraticCurveTo(xb - len * 0.42, cy + e * (g.half + (far - g.half) * 0.25), xb - len, cy + e * far);
+          ctx.stroke();
+        });
+      });
+      ctx.setLineDash([]);
+    }
+
+    function draw(st, wake) {
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      if (!u) return;
+      ctx.setTransform(dpr * u, 0, 0, dpr * u, dpr * ox, dpr * oy);
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      var slip = o.travel / o.total();                    // 스크롤 1px에 코스가 흘러가는 양(px)
+      var run = o.strokePx * slip / u, t = st / o.strokePx, k, i;
+      if (wake > 0.005) drawWake(wake, st * slip / u);
+      for (k = Math.max(0, Math.floor(t - LIFE / run - 1.2)); k <= Math.floor(t); k++) {
+        if (quietAt(k * o.strokePx * slip)) continue;     // 쉬는 구간에서는 젓지 않습니다
+        for (i = 0; i < g.n; i++) puddle(k, i, t - k, run, -ox / u - 4);
+      }
+    }
+
+    size();
+    window.addEventListener('load', size);
+    return { draw: draw, size: size };
+  }
+
   /* ================================================================== DRC history */
   function initHistory() {
     var courseEl = $('.drc-course');
@@ -1001,33 +1331,36 @@
     new MutationObserver(mark).observe(yearEl, { childList: true, characterData: true, subtree: true });
     mark();
 
-    // 물살과 레일: 스크롤의 빠르기(--v)만큼 선미 뒤로 물살이 남고, 지나온 만큼(--p) 연도 레일이 채워집니다.
+    // 배와 물, 레일: 스크롤한 만큼 배가 젓고, 지나온 만큼(--p) 연도 레일이 채워집니다.
     var boatEl = $('.drc-course__boat', courseEl), track = $('.drc-course__track', courseEl), stage = $('.drc-course__stage', courseEl);
     // 배: 위에서 본 에이트. 스크롤 150px이 한 스트로크이고, 활동이 멈춘 구간에서는 노를 뻗고 쉽니다.
+    var STROKE_PX = 150, GAP = 420, travel = (course.length - 1) * GAP + 120;   // 코스의 치수는 drc.js의 HistoryCourse와 같습니다
     var rowCrew = crewAbove(boatEl, 8), still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    boatEl.insertAdjacentHTML('beforebegin', '<svg class="course-wake" viewBox="0 0 440 200" aria-hidden="true"><defs>' +
-      '<linearGradient id="course-wake-g" x1="-340" y1="0" x2="24" y2="0" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#a9c9e5" stop-opacity="0"/><stop offset="1" stop-color="#e6f7ff" stop-opacity=".8"/></linearGradient></defs>' +
-      '<path d="M22 98L-340 58M22 102L-340 142M10 99.4L-210 86M10 100.6L-210 114"/></svg>');
-    var lastY = window.pageYOffset, v = 0, raf = 0, reach = 1 + 120 / ((course.length - 1) * 420);   // 마지막 해에 닿는 지점까지를 1로 봅니다
-    function decay() {
-      v *= 0.9;
-      if (v < 0.02) { v = 0; raf = 0; } else raf = requestAnimationFrame(decay);
-      courseEl.style.setProperty('--v', v.toFixed(2));
+    function scrollSpan() { return Math.max(1, track.offsetHeight - stage.offsetHeight); }
+    // 물: 노가 지나간 자리의 파문과 선미 뒤의 물살. 움직임을 줄인 환경에서는 그리지 않습니다.
+    var wash = still ? null : courseWash({ stage: stage, boat: boatEl, geo: rowCrew.geo, course: course, gap: GAP, travel: travel, strokePx: STROKE_PX, total: scrollSpan });
+    var lastY = window.pageYOffset, st = 0, v = 0, wake = 0, raf = 0, reach = 1 + 120 / ((course.length - 1) * GAP);   // 마지막 해에 닿는 지점까지를 1로 봅니다
+    // v는 스크롤의 빠르기(0–1)로, 멈추면 잦아듭니다. 물살(wake)은 빠를수록 길고 또렷해지고, 쉬는 구간에서는 스러집니다.
+    function frame() {
+      raf = 0;
+      v = v * 0.9 < 0.02 ? 0 : v * 0.9;
+      var want = courseEl.classList.contains('is-quiet') ? 0 : Math.min(1, st / 160) * (0.5 + 0.5 * v);
+      wake = Math.abs(want - wake) < 0.004 ? want : wake + (want - wake) * 0.16;
+      if (wash) wash.draw(st, wake);
+      if (v > 0 || wake !== want) raf = requestAnimationFrame(frame);
     }
     function moving() {
-      var y = window.pageYOffset, total = Math.max(1, track.offsetHeight - stage.offsetHeight);
-      var p = Math.min(1, Math.max(0, -track.getBoundingClientRect().top / total) * reach);
-      courseEl.style.setProperty('--p', p.toFixed(4));
-      // 퍼들이 블레이드가 나온 자리에 놓이도록, 코스가 스크롤 1px에 흐르는 양에 맞춰 옮깁니다.
-      courseEl.style.setProperty('--puddle-dx', (68.5 * boatEl.getBoundingClientRect().width / 440 - 98 + 54 * ((course.length - 1) * 420 + 120) / total).toFixed(1) + 'px');
-      var st =Math.min(total, Math.max(0, -track.getBoundingClientRect().top));
-      rowCrew(still || courseEl.classList.contains('is-quiet') ? null : (st / 150) % 1);
+      var y = window.pageYOffset, total = scrollSpan();
+      st = Math.min(total, Math.max(0, -track.getBoundingClientRect().top));
+      courseEl.style.setProperty('--p', Math.min(1, st / total * reach).toFixed(4));
+      rowCrew(still || courseEl.classList.contains('is-quiet') ? null : (st / STROKE_PX) % 1);
       courseEl.classList.toggle('is-moving', y > 60);
       v = Math.min(1, Math.max(v, Math.abs(y - lastY) / 45));
       lastY = y;
-      if (!raf) raf = requestAnimationFrame(decay);
+      if (!raf) raf = requestAnimationFrame(frame);
     }
     window.addEventListener('scroll', moving, { passive: true });
+    window.addEventListener('resize', function () { if (wash) wash.size(); moving(); });
     moving();
 
     // 코스 아래의 글로 된 기록

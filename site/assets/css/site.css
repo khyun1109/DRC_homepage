@@ -460,16 +460,10 @@ a.drc-honours__row:hover .heading-md { color: var(--accent); }
 .drc-course--page .drc-course__water { top: calc(50% - var(--boat-h) / 2); height: var(--boat-h); background: linear-gradient(180deg, #0f3a6600, #0f3a66a6 16%, #0f3a66a6 84%, #0f3a6600); }
 .drc-course--page .drc-course__boat { top: calc(50% - var(--boat-h) / 2); left: var(--boat-x); width: var(--boat-w); height: var(--boat-h); transition: opacity .4s; }
 .drc-course.is-quiet .drc-course__boat { opacity: .6; }
-/* 퍼들: 블레이드가 물에서 나온 자리마다 남습니다. 한쪽 네 자루가 그림의 68칸 간격이고, --u가 그림의 한 칸입니다. */
-.drc-course--page .drc-course__puddle { width: 0; height: 0; margin: 0; border: 0; }
-.drc-course--page .drc-course__puddle::before { content: ""; position: absolute; left: calc(var(--puddle-dx, 31px) - var(--u) * 11); top: calc(var(--dy, 0px) - var(--u) * 7); width: calc(var(--u) * 272); height: calc(var(--u) * 14); opacity: .5; background: radial-gradient(calc(var(--u) * 11) calc(var(--u) * 6.4) at calc(var(--u) * 11) 50%, transparent 30%, #e6f7ff73 42%, transparent 56%, transparent 74%, #e6f7ff59 87%, transparent 100%) 0 0 / calc(var(--u) * 68) 100% repeat-x; animation: puddle-out 2.4s ease-out; }
-.drc-course--page .drc-course__puddle[style*="top:22px"] { --dy: calc(var(--u) * 29.3 - 22px); }
-.drc-course--page .drc-course__puddle[style*="top:178px"] { --dy: calc(var(--u) * 170.7 - 178px); }
-@keyframes puddle-out { from { opacity: 1; } }
-/* 물살: 스크롤이 빠를수록 선미 뒤로 길게 남습니다 */
-.course-wake { position: absolute; left: var(--boat-x); top: calc(50% - var(--boat-h) / 2); width: var(--boat-w); height: var(--boat-h); overflow: visible; pointer-events: none; opacity: var(--v, 0); }
-.course-wake path { fill: none; stroke: url(#course-wake-g); stroke-width: 1.5; stroke-linecap: round; }
-.drc-course.is-quiet .course-wake { display: none; }
+/* 물결과 물살: site.js의 courseWash()가 캔버스에 그립니다. 위아래 끝은 물길의 가장자리에서 스러집니다.
+   디자인 시스템의 동그란 퍼들은 이 페이지에서 쓰지 않습니다. */
+.drc-course--page .drc-course__puddle { display: none; }
+.course-wash { position: absolute; pointer-events: none; -webkit-mask-image: linear-gradient(180deg, transparent, #000 9%, #000 91%, transparent); mask-image: linear-gradient(180deg, transparent, #000 9%, #000 91%, transparent); }
 .drc-course--page .drc-course__events { left: var(--side); bottom: clamp(1.25rem, 5vh, 3rem); }
 .drc-course--page .drc-course__events > li { animation: event-in .55s cubic-bezier(.2, .7, .2, 1) both; }
 .drc-course--page .drc-course__events > li:nth-child(2) { animation-delay: .09s; }
@@ -711,7 +705,7 @@ a.contact:hover { border-color: var(--line-strong); box-shadow: var(--shadow-lif
   /* 코스: 같은 가로 무대를 위쪽에 두고, 대회 카드는 아래로 쌓습니다 */
   .drc-course--page .drc-course__head .drc-eyebrow { top: var(--space-4); }
   .drc-course--page .drc-course__year, .drc-course.is-quiet .drc-course__year { top: 2.7rem; bottom: auto; font-size: 5rem; line-height: 1; background: linear-gradient(180deg, var(--year-ink, var(--accent)) 45%, transparent 118%); -webkit-background-clip: text; background-clip: text; }
-  .course-wake, .drc-course--page .drc-course__rail::before, .drc-course--page .drc-course__rail::after { display: none; }
+  .drc-course--page .drc-course__rail::before, .drc-course--page .drc-course__rail::after { display: none; }
   .drc-course--page .drc-course__water { top: 8.2rem; right: 0; height: 8.2rem; }
   .drc-course--page { --boat-w: 18rem; }
   .drc-course--page .drc-course__boat { top: 8.2rem; }
@@ -723,7 +717,6 @@ a.contact:hover { border-color: var(--line-strong); box-shadow: var(--shadow-lif
   .drc-course--page .drc-course__events { top: 20.6rem; bottom: auto; right: 1.25rem; flex-direction: column; gap: var(--space-2); }
   .drc-course--page .drc-course__events > li { max-width: none; flex: none; }
   .drc-course--page .drc-course__event { padding: var(--space-3) var(--space-4); }
-  .drc-course__puddle { display: none; }
   /* 크루 시트: 좁은 화면 */
   .sheet__head { position: static; max-width: none; padding: var(--space-5) 4.2rem 0 var(--space-5); }
   .sheet__title { font-size: 1.6rem; }
@@ -740,7 +733,7 @@ a.contact:hover { border-color: var(--line-strong); box-shadow: var(--shadow-lif
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   .js [data-reveal] { opacity: 1; transform: none; }
-  .js .hero__body > :not(h1), .js .hero h1 span, .dawn__lane, .dawn__ripple, .dawn__shore, .drc-course__year.is-roll, .drc-course--page .drc-course__events > li, .drc-course--page .drc-course__puddle::before { animation: none; }
+  .js .hero__body > :not(h1), .js .hero h1 span, .dawn__lane, .dawn__ripple, .dawn__shore, .drc-course__year.is-roll, .drc-course--page .drc-course__events > li { animation: none; }
   .avatar__fig, .avatar__no, .avatar__oar, .drc-crew__art::after { transition: none; }
   .proof__water::before, .cta::before, .seatrow, .seatrow__sweep, .venue__flow, .venue__racer { animation: none; }
   .js .peat li { opacity: 1; transform: none; transition: none; }
