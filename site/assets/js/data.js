@@ -9,8 +9,8 @@
  *   course     DRC history의 코스. 연도 표지 하나가 한 줄.
  *   resources  자료실 목록.
  *
- * 실제 기록: 연혁·수상(regattas의 name/date/venue/results), 기사·영상 링크, OB 임원의 이름·학번·직책.
- * 예시:      재학생 멤버(옛이야기 속 이름), OB 임원의 그림·자리·소개(임시), 크루 시트의 자리 배정과 그 인물, 훈련 주간표.
+ * 실제 기록: 연혁·수상(regattas의 name/date/venue/results), 기사·영상 링크, OB 멤버의 이름·학번·직책.
+ * 예시:      재학생 멤버(옛이야기 속 이름), OB 멤버의 자리·소개와 일부 그림(임시), 크루 시트의 자리 배정과 그 인물, 훈련 주간표.
  */
 window.DRC_DATA = {
   sample: { members: true, crews: true, training: true, join: true },
@@ -63,11 +63,20 @@ window.DRC_DATA = {
       honours: [],
       look: { hair: 'short', skin: 'b', seed: 'kim-seondal' } },
     { id: 'yu-gyeonghyeon', name: '유경현', cohort: 17, status: 'ob', role: '계획부장', seat: 'B', side: 'bow', visibility: 'full',
-      now: 'DRC OB 계획부장',
-      career: [], education: ['DGIST 17학번'],
-      rowing: ['OB 행사와 일정을 계획합니다'],
-      honours: [],
+      now: '연세대 CAS Lab 박사과정생',   // 약력은 본인이 준 실제 내용
+      career: ['2021– 연세대 CAS Lab 석박사 통합과정'], education: ['DGIST 기초학부 학사'],
+      rowing: ['2017–2019, 2024– 활동', '2026 계획부장'],
+      honours: [{ regatta: '2017-univ', event: '너클포어 1,000m', result: '은메달' }],
       image: 'assets/img/crew/yu-gyeonghyeon.webp',
+      look: { hair: 'short', skin: 'a' } },
+
+    // ---- OB 부원. 이름·학번·사이드·약력은 실제입니다. 자리 번호는 임시 값입니다.
+    { id: 'jeon-yunhyeong', name: '전윤형', cohort: 18, status: 'ob', seat: '6', side: 'stroke', visibility: 'full',
+      now: '연세대 CAS Lab 박사과정생',
+      career: ['2022– 연세대 CAS Lab 석박사 통합과정'], education: ['DGIST 기초학부 학사'],
+      rowing: ['2018–2021, 2024– 활동', '2024–2025 계획부장'],
+      honours: [{ regatta: '2018-univ-13', event: '에이트 2,000m', result: '금메달' }],
+      image: 'assets/img/crew/jeon-yunhyeong.webp',
       look: { hair: 'short', skin: 'a' } },
 
     // ---- 재학생 (예시)
@@ -171,7 +180,7 @@ window.DRC_DATA = {
       story: '부산 서낙동강에서 열린 전국 대회에 출전했습니다.',
       source: { label: '디지스트신문 DNA · 2017년 여름의 조정부', url: 'https://dgistdna.com/126' },
       boats: [] },
-    { id: '2017-univ', year: 2017, date: '2017', name: '대학조정대회', venue: '', en: 'University Regatta',
+    { id: '2017-univ', year: 2017, date: '2017', name: '제12회 대학조정대회', venue: '', en: 'University Regatta',
       headline: '종합 우승 · 2연패',
       results: [{ event: '종합', medal: 'gold', rank: 1, label: '우승 · 2연패' }],
       story: '대학조정대회 종합 우승, 2연패.',

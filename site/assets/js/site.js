@@ -909,10 +909,8 @@
         return '<div><p class="crew-role text-label"><span class="drc-speed" aria-hidden="true"></span>' + esc(m.role) + '</p>' + crewCard(m, { copy: true }) + '</div>';
       }).join('') + '</div>';
     }
+    // 순서: OB(임원 → 학번별 명단)가 먼저, 재학생(임원 → 명단)이 그다음입니다
     var html = '';
-    html += group('officers', 'Student officers · 2026', '재학생 임원', leadGrid(lead), lead.length + '명');
-    html += group('students', 'Current crew', '재학생 크루',
-      '<div class="crew-grid">' + students.map(function (m) { return crewCard(m); }).join('') + '</div>', students.length + '명');
     if (obLead.length) html += group('ob-officers', 'OB officers', 'OB 임원', leadGrid(obLead), obLead.length + '명');
     var byCohort = '', last = null;
     obs.forEach(function (m) {
@@ -920,6 +918,9 @@
       byCohort += crewCard(m);
     });
     html += group('ob', 'Old boys &amp; girls', 'OB 크루', byCohort + (obs.length ? '</div>' : ''), obs.length + '명');
+    html += group('officers', 'Student officers · 2026', '재학생 임원', leadGrid(lead), lead.length + '명');
+    html += group('students', 'Current crew', '재학생 크루',
+      '<div class="crew-grid">' + students.map(function (m) { return crewCard(m); }).join('') + '</div>', students.length + '명');
     html += '<p class="crew-empty text-lead" hidden>조건에 맞는 멤버가 없습니다.</p>';
     root.innerHTML = html;
     DRC.CrewCard(root);
