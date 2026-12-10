@@ -6,6 +6,12 @@
       "runtimeExecutable": "python",
       "runtimeArgs": ["-m", "http.server", "4173", "--directory", "site"],
       "port": 4173
+    },
+    {
+      "name": "drc-site-2",
+      "runtimeExecutable": "python",
+      "runtimeArgs": ["-m", "http.server", "4175", "--directory", "site"],
+      "port": 4175
     }
   ]
 }
