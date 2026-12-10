@@ -66,25 +66,28 @@ img, svg { max-width: 100%; }
 /* ---------- 히어로 (메인): 새벽의 수면 ---------- */
 /* 위에서부터 하늘 → 수평선(해, 먼 강기슭) → 물. 물의 높이(--water-h)만큼은 글이 내려오지 않습니다. */
 .hero { --water-h: clamp(13rem, 31vh, 19rem); --sun-x: 68%; --hb-ink: #020d1f; position: relative; isolation: isolate; display: flex; flex-direction: column; min-height: 100svh; margin-top: calc(-1 * var(--size-header)); padding-top: var(--size-header); overflow: hidden; background: #020b1b; }
-.hero__body { flex: 1 0 auto; display: flex; flex-direction: column; justify-content: center; padding-block: clamp(1.5rem, 5vh, 3.5rem) clamp(1.75rem, 4.5vh, 3rem); }
-.hero .display-hero { font-size: clamp(5rem, min(12.4vw, 22.5vh), 10.5rem); }
+.hero__body { flex: 1 0 auto; display: flex; flex-direction: column; justify-content: center; padding-block: clamp(1.25rem, 3.6vh, 3.5rem) clamp(1.5rem, 3.6vh, 3rem); }
+.hero .display-hero { font-size: clamp(5rem, min(12.4vw, 16.8vh), 10.5rem); }   /* 구호 세 줄까지 한 화면에 들어오도록 높이에 맞춥니다 */
 .hero h1 { margin-top: var(--space-5); color: var(--ink); text-transform: uppercase; }
 .hero h1 span { display: block; }
 .hero h1 .hero__accent { color: var(--accent); }
-.hero__lead { margin-top: clamp(1.25rem, 3.2vh, 2.2rem); max-width: 40rem; color: var(--ink-muted); font-size: clamp(1.1rem, 1.65vw, 1.45rem); }
+.hero__lead { margin-top: clamp(1rem, 2.6vh, 2.2rem); max-width: 40rem; color: var(--ink-muted); font-size: clamp(1.1rem, 1.65vw, 1.45rem); line-height: 1.42; }
+.hero__lead span { display: block; }   /* 구호는 한 줄에 하나씩 */
 .hero__lead strong { color: var(--ink); font-weight: inherit; }
-.hero__actions { display: flex; flex-wrap: wrap; gap: var(--space-3); margin-top: clamp(1.5rem, 3.6vh, 2.4rem); }
+.hero__actions { display: flex; flex-wrap: wrap; gap: var(--space-3); margin-top: clamp(1.25rem, 3vh, 2.4rem); }
 .hero__water { flex: none; display: flex; flex-direction: column; justify-content: flex-end; height: var(--water-h); }
 .hero__foot { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); padding-block: var(--space-4); border-top: 1px solid #ffffff26; color: var(--ink-muted); text-transform: uppercase; }
 .hero__scroll { display: inline-flex; align-items: center; gap: var(--space-3); color: inherit; text-decoration: none; }
 .hero__scroll::after { content: ""; width: 1px; height: 1.6rem; background: currentColor; transform-origin: top; animation: hero-scroll 1.8s ease-in-out infinite; }
 @keyframes hero-scroll { 0% { transform: scaleY(0); } 55% { transform: scaleY(1); } 100% { transform: scaleY(1); opacity: 0; } }
 /* 첫 화면: 글이 차례로 떠오릅니다 */
-.js .hero__body > :not(h1), .js .hero h1 span { animation: hero-rise 1s cubic-bezier(.2, .7, .2, 1) both; }
+.js .hero__body > :not(h1):not(.hero__lead), .js .hero h1 span, .js .hero__lead span { animation: hero-rise 1s cubic-bezier(.2, .7, .2, 1) both; }
 .js .hero h1 span:nth-child(1) { animation-delay: .08s; }
 .js .hero h1 span:nth-child(2) { animation-delay: .2s; }
-.js .hero__lead { animation-delay: .38s; }
-.js .hero__actions { animation-delay: .5s; }
+.js .hero__lead span:nth-child(1) { animation-delay: .38s; }
+.js .hero__lead span:nth-child(2) { animation-delay: .48s; }
+.js .hero__lead span:nth-child(3) { animation-delay: .58s; }
+.js .hero__actions { animation-delay: .72s; }
 @keyframes hero-rise { from { opacity: 0; transform: translateY(1.75rem); } }
 
 .dawn { position: absolute; inset: 0; z-index: -1; pointer-events: none; }
@@ -733,7 +736,7 @@ a.contact:hover { border-color: var(--line-strong); box-shadow: var(--shadow-lif
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   .js [data-reveal] { opacity: 1; transform: none; }
-  .js .hero__body > :not(h1), .js .hero h1 span, .dawn__lane, .dawn__ripple, .dawn__shore, .drc-course__year.is-roll, .drc-course--page .drc-course__events > li { animation: none; }
+  .js .hero__body > :not(h1), .js .hero h1 span, .js .hero__lead span, .dawn__lane, .dawn__ripple, .dawn__shore, .drc-course__year.is-roll, .drc-course--page .drc-course__events > li { animation: none; }
   .avatar__fig, .avatar__no, .avatar__oar, .drc-crew__art::after { transition: none; }
   .proof__water::before, .cta::before, .seatrow, .seatrow__sweep, .venue__flow, .venue__racer { animation: none; }
   .js .peat li { opacity: 1; transform: none; transition: none; }
