@@ -36,12 +36,14 @@ window.DRC_DATA = {
   //        그림은 사람만, 배경은 투명하게, 240×274 비율의 상반신으로 그립니다(아래 끝이 카드 아래 끝에 맞닿습니다).
   //        지우면 look대로 그린 기본 캐릭터로 돌아갑니다.
   members: [
-    // ---- OB 임원. 이름·학번·직책은 실제입니다. 그림과 자리는 예시 인물의 것을 빌린 임시 값이고, 소개도 임시로 적어 두었습니다.
+    // ---- OB 임원. 이름·학번·직책은 실제입니다. 자리는 임시 값이고, 소개도 임시로 적어 두었습니다(유경현의 약력은 실제).
+    //      image가 .webp인 사람은 본인의 캐릭터 그림이고, 나머지는 예시 인물의 그림을 빌린 임시 그림입니다.
     { id: 'kim-beomdo', name: '김범도', cohort: 16, status: 'ob', role: '대표', seat: '4', side: 'stroke', visibility: 'full',
       now: 'DRC OB 대표',
       career: [], education: ['DGIST 16학번'],
       rowing: ['OB 모임을 대표하고 재학생 크루와 OB를 잇습니다'],
       honours: [],
+      image: 'assets/img/crew/kim-beomdo.webp',
       look: { hair: 'side', skin: 'b', seed: 'jang-gilsan' } },
     { id: 'nam-jinhwa', name: '남진화', cohort: 14, status: 'ob', role: '총무', seat: 'S', side: 'stroke', visibility: 'full',
       now: 'DRC OB 총무',
@@ -61,6 +63,7 @@ window.DRC_DATA = {
       career: [], education: ['DGIST 16학번'],
       rowing: ['DRC의 소식과 기록을 알립니다'],
       honours: [],
+      image: 'assets/img/crew/won-jaehui.webp',
       look: { hair: 'short', skin: 'b', seed: 'kim-seondal' } },
     { id: 'yu-gyeonghyeon', name: '유경현', cohort: 17, status: 'ob', role: '계획부장', seat: 'B', side: 'bow', visibility: 'full',
       now: '연세대 CAS Lab 박사과정생',   // 약력은 본인이 준 실제 내용
@@ -70,7 +73,22 @@ window.DRC_DATA = {
       image: 'assets/img/crew/yu-gyeonghyeon.webp',
       look: { hair: 'short', skin: 'a' } },
 
-    // ---- OB 부원. 이름·학번·사이드·약력은 실제입니다. 자리 번호는 임시 값입니다.
+    // ---- OB 부원. 이름·학번·사이드·그림은 실제입니다. 자리 번호는 임시 값입니다.
+    //      약력은 전윤형만 받았습니다. 박지성·윤기범은 약력을 받으면 now, career, rowing, honours를 채웁니다.
+    { id: 'park-jiseong', name: '박지성', cohort: 14, status: 'ob', seat: '2', side: 'stroke', visibility: 'full',
+      now: '',
+      career: [], education: ['DGIST 14학번'],
+      rowing: [],
+      honours: [],
+      image: 'assets/img/crew/park-jiseong.webp',
+      look: { hair: 'short', skin: 'a' } },
+    { id: 'yun-gibeom', name: '윤기범', cohort: 17, status: 'ob', seat: '4', side: 'stroke', visibility: 'full',
+      now: '',
+      career: [], education: ['DGIST 17학번'],
+      rowing: [],
+      honours: [],
+      image: 'assets/img/crew/yun-gibeom.webp',
+      look: { hair: 'short', skin: 'a' } },
     { id: 'jeon-yunhyeong', name: '전윤형', cohort: 18, status: 'ob', seat: '6', side: 'stroke', visibility: 'full',
       now: '연세대 CAS Lab 박사과정생',
       career: ['2022– 연세대 CAS Lab 석박사 통합과정'], education: ['DGIST 기초학부 학사'],
