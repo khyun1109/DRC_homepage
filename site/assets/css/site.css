@@ -202,6 +202,9 @@ img, svg { max-width: 100%; }
 .proof__who { color: var(--ink); }
 .proof__who small { display: block; margin-top: 0.15rem; color: var(--brand-sky); font: inherit; }
 .proof__lane svg { display: block; width: 100%; height: auto; overflow: visible; }
+/* 물결과 물살: site.js의 boatWash()가 레인마다 캔버스에 그립니다. 이름표와 배는 그 위에 놓입니다. */
+.proof__wash { position: absolute; pointer-events: none; -webkit-mask-image: linear-gradient(180deg, transparent, #000 9%, #000 91%, transparent); mask-image: linear-gradient(180deg, transparent, #000 9%, #000 91%, transparent); }
+.proof__who, .proof__lane svg { position: relative; }
 /* 노: 노걸이를 축으로, 뱃머리 쪽(캐치)에서 선미 쪽(피니시)으로 당기고 천천히 돌아옵니다 (입부 밴드의 배) */
 @keyframes oar-sweep {
   0% { transform: rotate(calc(var(--d, 1) * var(--catch))); animation-timing-function: cubic-bezier(.45, .05, .5, .95); }
@@ -463,7 +466,7 @@ a.drc-honours__row:hover .heading-md { color: var(--accent); }
 .drc-course--page .drc-course__water { top: calc(50% - var(--boat-h) / 2); height: var(--boat-h); background: linear-gradient(180deg, #0f3a6600, #0f3a66a6 16%, #0f3a66a6 84%, #0f3a6600); }
 .drc-course--page .drc-course__boat { top: calc(50% - var(--boat-h) / 2); left: var(--boat-x); width: var(--boat-w); height: var(--boat-h); transition: opacity .4s; }
 .drc-course.is-quiet .drc-course__boat { opacity: .6; }
-/* 물결과 물살: site.js의 courseWash()가 캔버스에 그립니다. 위아래 끝은 물길의 가장자리에서 스러집니다.
+/* 물결과 물살: site.js의 boatWash()가 캔버스에 그립니다. 위아래 끝은 물길의 가장자리에서 스러집니다.
    디자인 시스템의 동그란 퍼들은 이 페이지에서 쓰지 않습니다. */
 .drc-course--page .drc-course__puddle { display: none; }
 .course-wash { position: absolute; pointer-events: none; -webkit-mask-image: linear-gradient(180deg, transparent, #000 9%, #000 91%, transparent); mask-image: linear-gradient(180deg, transparent, #000 9%, #000 91%, transparent); }
